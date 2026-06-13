@@ -9,34 +9,53 @@ pinned: false
 ---
 
 <div align="center">
-  <h1>🚇 DMRC FastAPI Wrapper</h1>
-  <p><i>A modern, strongly-typed, and modular FastAPI wrapper over selected Delhi Metro Rail Corporation (DMRC) passenger APIs.</i></p>
+  <h1>🚇 Delhi Metro Premium API</h1>
+  <p><i>A modern, strongly-typed, and modular FastAPI wrapper over Delhi Metro Rail Corporation (DMRC) passenger APIs, optimized for cloud production.</i></p>
 
-  !Python
-  !FastAPI
-  !Pydantic
-  !uv
+  [![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
+  [![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)](https://www.python.org/)
+  [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Cloud%20Live-blue?style=for-the-badge)](https://huggingface.co/spaces/siddharth7307/Delhi-Metro-API)
+  [![CI/CD](https://img.shields.io/badge/GitHub_Actions-Auto_Deploy-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)]()
+  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 </div>
 
 <br />
 
 ## 📖 Table of Contents
-- ✨ Features
-- 🏗️ Codebase & Architecture Overview
-- 🛠️ Tech Stack
-- 🚀 Quickstart
-- 🌐 API Endpoints
-- ⚙️ Configuration
-- 📝 Notes
+- [✨ Premium Features](#-premium-features)
+- [☁️ Live Cloud API & Documentation](#-live-cloud-api--documentation)
+- [🏗️ Codebase & Architecture Overview](#️-codebase--architecture-overview)
+- [🛠️ Tech Stack](#️-tech-stack)
+- [🚀 Local Development](#-local-development)
+- [🌐 API Endpoints](#-api-endpoints)
+- [⚙️ Configuration](#️-configuration)
+- [📝 Notes](#-notes)
 
 ---
 
-## ✨ Features
-- **Fully Asynchronous**: Built entirely on async components (`httpx`, `asyncio`, and `FastAPI`) for non-blocking I/O.
-- **Strongly Typed**: Uses strict `Pydantic v2` models guaranteeing data validation, serialization, and explicit API contracts.
-- **Modular Design**: Domain-driven API design grouping related endpoints intelligently.
-- **Modern Tooling**: Dependency and environment management powered by `uv` for blazing-fast setups.
-- **Interactive Docs**: Zero-config auto-generated OpenAPI documentation pages via Swagger and ReDoc.
+## ✨ Premium Features
+- **☁️ Cloud Native**: Containerized with Docker and hosted 24/7 on Hugging Face Spaces for zero-downtime availability.
+- **🎨 Modern Developer UI**: Ditch standard Swagger for a custom, glassmorphic **Scalar** dashboard with integrated dark mode and real-time request testing.
+- **⚡ Fully Asynchronous**: Built entirely on async components (`httpx`, `asyncio`, and `FastAPI`) for non-blocking I/O and high concurrency.
+- **🛡️ Strongly Typed**: Uses strict `Pydantic v2` models guaranteeing data validation, serialization, and explicit API contracts.
+- **🔄 Auto-Deploy Pipeline**: GitHub Actions CI/CD automatically syncs repository changes directly to the Hugging Face production server.
+- **🧩 Modular Design**: Domain-driven API design grouping related endpoints intelligently.
+- **🛠️ Modern Tooling**: Dependency and environment management powered by `uv` for blazing-fast setups.
+
+---
+
+## ☁️ Live Cloud API & Documentation
+
+The API is deployed and accessible globally. No authentication is required for `v1` endpoints.
+
+* **Base Live URL:** `https://siddharth7307-delhi-metro-api.hf.space/api/v1`
+* **Interactive Scalar Dashboard:** `https://siddharth7307-delhi-metro-api.hf.space/docs`
+* **Alternative ReDoc UI:** `https://siddharth7307-delhi-metro-api.hf.space/redoc`
+
+### Quick Test (cURL)
+```bash
+curl -X GET "https://siddharth7307-delhi-metro-api.hf.space/api/v1/dmrc/lines" -H "accept: application/json"
+```
 
 ## 🏗️ Codebase & Architecture Overview
 This wrapper acts as a robust middle-layer over DMRC passenger APIs, adding type safety and improved domain structure.
@@ -57,7 +76,7 @@ This wrapper acts as a robust middle-layer over DMRC passenger APIs, adding type
 | **HTTP** | HTTPX | Next-generation async HTTP client for DMRC requests. |
 | **Runtime** | uv | An extremely fast Python package manager and resolver. |
 
-## 🚀 Quickstart
+## 🚀 Local Development
 
 Ensure you have uv installed.
 
