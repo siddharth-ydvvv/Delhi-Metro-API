@@ -22,7 +22,7 @@ API_DESCRIPTION = """
 
 Welcome to the official developer documentation for the **Delhi Metro Clean API**. This premium RESTful API provides lightning-fast access to Delhi Metro Rail Corporation (DMRC) network data, optimized for modern web and mobile applications.
 
-## 🚀 Core Capabilities
+## ⚡ Core Capabilities
 * **Network Topology**: Fetch comprehensive data on all metro lines, colors, and station coordinates.
 * **Journey Planning**: Calculate optimal routes between any two stations, including exact interchanges and transit times.
 * **Fare Calculation**: Get accurate pricing for any journey across the NCR.
@@ -33,7 +33,7 @@ The code snippets generated on the right side of this dashboard are **100% produ
 2. On the right panel, select your preferred environment (e.g., select **JavaScript -> Fetch** for React Native/Web, or **Python -> Requests** for backend scripts).
 3. The generated code automatically targets the live cloud server. Simply copy and paste the snippet directly into your application!
 
-## 🔐 Authentication & Limits
+## 🔒 Authentication & Limits
 This API is currently open for public access. No API keys are required for `v1` endpoints. Please ensure your applications cache responses (like station lists) locally to minimize unnecessary network requests.
 """
 
@@ -47,6 +47,7 @@ async def lifespan(_: FastAPI):
     await get_dmrc_frontend_client().close()
 
 
+# Setup FastAPI without the rogue function inside!
 app = FastAPI(
     title="Delhi Metro Premium API",
     version="1.0.0",
@@ -75,10 +76,7 @@ app = FastAPI(
             "name": "dmrc",
             "description": "Core routing, fare, and station endpoints.",
         },
-    ],
-    @app.get("/")
-    def keep_awake():
-    return {"status": "awake", "message": "The Delhi Metro API is running 24/7."}
+    ]
 )
 
 app.add_middleware(
@@ -141,7 +139,7 @@ async def custom_scalar_ui_html():
     </html>
     """)
 
-
+# This is the route UptimeRobot will ping!
 @app.get("/api/v1")
 def health_check():
     return {"status": "healthy", "message": "Delhi Metro API is Live 24/7!"}
