@@ -1,0 +1,21 @@
+name: 🚀 Keep API Awake 24/7
+
+on:
+  schedule:
+    # This standard Cron syntax means: "Run every 10 minutes"
+    - cron: "*/10 * * * *"
+  
+  # This allows you to manually click a "Run" button on GitHub if needed
+  workflow_dispatch:
+
+jobs:
+  ping-server:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Ping Hugging Face Cloud Server
+        run: |
+          echo "Pinging Delhi Metro API to prevent cold sleep..."
+          # The -sSf flags make curl silent but fail loudly if the server crashes
+          curl -sSf https://siddharth7307-delhi-metro-api.hf.space/api/v1 > /dev/null
+          echo "✅ API successfully pinged and is awake!"
