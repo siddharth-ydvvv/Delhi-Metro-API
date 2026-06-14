@@ -76,6 +76,9 @@ app = FastAPI(
             "description": "Core routing, fare, and station endpoints.",
         },
     ],
+    @app.get("/")
+    def keep_awake():
+    return {"status": "awake", "message": "The Delhi Metro API is running 24/7."}
 )
 
 app.add_middleware(
