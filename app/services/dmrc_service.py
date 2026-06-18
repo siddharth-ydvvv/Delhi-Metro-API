@@ -6,7 +6,7 @@ import asyncio
 from time import monotonic
 from datetime import datetime
 from urllib.parse import quote
-from typing import TypeVar
+from typing import TypeVar, Any
 
 from pydantic import BaseModel
 from pydantic import TypeAdapter
@@ -162,6 +162,12 @@ class DmrcService:
     async def get_notifications(self) -> list[PassengerNotification]:
         payload = await self._client.get_json_list("passengers/notification/")
         return self._validate_with_adapter(self._notification_adapter, payload)
+
+    async def get_service_information(self) -> list[dict[str, Any]]:
+        """Fetch raw service information array from upstream."""
+        
+        payload = await self._client.get_json_list("service_information")
+        return payload
 
     async def station_search(
         self,

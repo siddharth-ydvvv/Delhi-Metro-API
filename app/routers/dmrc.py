@@ -538,3 +538,48 @@ async def get_map_asset_by_id(
     """Resolve metadata for a map asset id."""
 
     return await map_service.get_asset_by_id(asset_id)
+
+from fastapi.responses import FileResponse
+from typing import Any
+
+@router.get(
+    "/service-information",
+    response_model=list[dict[str, Any]],
+    summary="Get raw service information",
+    description="Returns raw DMRC service information used for map interactivity.",
+)
+async def get_service_information(
+    service: Annotated[DmrcService, Depends(get_dmrc_service)],
+) -> list[dict[str, Any]]:
+    '''Fetch raw service information.'''
+    return await service.get_service_information()
+
+@router.get(
+    "/line-list",
+    response_model=list[dict[str, Any]],
+    summary="Get raw line list",
+    description="Proxies the raw line_list endpoint from DMRC.",
+)
+async def get_raw_line_list(
+    service: Annotated[DmrcService, Depends(get_dmrc_service)],
+) -> list[dict[str, Any]]:
+    '''Fetch raw line list.'''
+    payload = await service._client.get_json_list("line_list")
+    return payload
+
+@router.get(
+    "/interactive-map",
+    summary="Get interactive SVG map",
+    description="Returns the offline customizable SVG map.",
+    response_class=FileResponse,
+)
+async def get_interactive_map() -> FileResponse:
+    '''Return the static interactive SVG map.'''
+    import pathlib
+    base_dir = pathlib.Path(__file__).parent.parent
+    file_path = base_dir / "assets" / "dmrc_interactive_map.svg"
+    return FileResponse(
+        path=file_path,
+        media_type="image/svg+xml",
+        filename="dmrc_interactive_map.svg",
+    )
