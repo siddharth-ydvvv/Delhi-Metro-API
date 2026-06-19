@@ -18,23 +18,62 @@ from app.core.errors import UpstreamApiError
 
 # --- PREMIUM DOCUMENTATION CONTENT ---
 API_DESCRIPTION = """
-# 🚇 Delhi Metro Network API
+# 🚇 Delhi Metro & Noida Metro API
 
-Welcome to the official developer documentation for the **Delhi Metro Clean API**. This premium RESTful API provides lightning-fast access to Delhi Metro Rail Corporation (DMRC) network data, optimized for modern web and mobile applications.
+Welcome to the official developer documentation for the **Delhi & Noida Metro Premium API**. This RESTful API provides lightning-fast access to network data, optimized for modern web and mobile applications.
+
+---
 
 ## ⚡ Core Capabilities
-* **Network Topology**: Fetch comprehensive data on all metro lines, colors, and station coordinates.
-* **Journey Planning**: Calculate optimal routes between any two stations, including exact interchanges and transit times.
-* **Fare Calculation**: Get accurate pricing for any journey across the NCR.
 
-## 💻 Using the Client Libraries (SDKs)
+* **Delhi Metro (DMRC)**: Comprehensive data on all lines, colors, station coordinates, journey planning, and real-time passenger notifications.
+* **Noida Metro (NMRC)**: Integrated support for the Aqua Line, including station lists and precise fare/route calculations.
+* **Map Assets**: Direct endpoints to download high-quality SVG/PDF maps of the entire transit network.
+
+---
+
+## 💻 Quick Start Examples
+
+Here are some common usage examples to get you started quickly.
+
+### 1. Plan a Delhi Metro Journey (Least Distance)
+Calculate fare, route, and travel time between Rajiv Chowk (`RG`) and Dwarka Sector 21 (`DW21`).
+
+```bash
+curl -X GET "https://siddharth7307-delhi-metro-api.hf.space/api/v1/dmrc/journeys/fare-route/least-distance?from_station_code=RG&to_station_code=DW21" -H "accept: application/json"
+```
+
+### 2. Plan a Noida Metro (Aqua Line) Journey
+Find the fare and stations between Noida Sector 51 (`1`) and Knowledge Park (`16`).
+
+```javascript
+fetch("https://siddharth7307-delhi-metro-api.hf.space/api/v1/nmrc/journeys/plan?from=1&to=16")
+  .then(response => response.json())
+  .then(data => console.log(data));
+```
+
+### 3. Fetch All Operating Lines
+Retrieve a full catalog of operating lines, including their hex colors and terminal stations.
+
+```python
+import requests
+response = requests.get("https://siddharth7307-delhi-metro-api.hf.space/api/v1/dmrc/lines")
+print(response.json())
+```
+
+---
+
+## 🚀 SDKs & Code Generation
+
 The code snippets generated on the right side of this dashboard are **100% production-ready**. 
-1. Click on any endpoint from the sidebar (e.g., `GET /stations`).
-2. On the right panel, select your preferred environment (e.g., select **JavaScript -> Fetch** for React Native/Web, or **Python -> Requests** for backend scripts).
-3. The generated code automatically targets the live cloud server. Simply copy and paste the snippet directly into your application!
+1. Click on any endpoint from the sidebar (e.g., `GET /nmrc/stations`).
+2. On the right panel, select your preferred environment (e.g., select **JavaScript -> Fetch** or **Python -> Requests**).
+3. Copy and paste the snippet directly into your application!
+
+---
 
 ## 🔒 Authentication & Limits
-This API is currently open for public access. No API keys are required for `v1` endpoints. Please ensure your applications cache responses (like station lists) locally to minimize unnecessary network requests.
+This API is currently open for public access. No API keys are required for `v1` endpoints. We recommend caching static responses (like station lists) locally to minimize unnecessary network requests.
 """
 
 
@@ -75,6 +114,10 @@ app = FastAPI(
         {
             "name": "dmrc",
             "description": "Core routing, fare, and station endpoints.",
+        },
+        {
+            "name": "nmrc",
+            "description": "Noida Metro (Aqua Line) station and fare endpoints.",
         },
     ]
 )

@@ -9,8 +9,8 @@ pinned: false
 ---
 
 <div align="center">
-  <h1>🚇 Delhi Metro Premium API</h1>
-  <p><i>A modern, strongly-typed, and modular FastAPI wrapper over Delhi Metro Rail Corporation (DMRC) passenger APIs, optimized for cloud production.</i></p>
+  <h1>🚇 Delhi & Noida Metro Premium API</h1>
+  <p><i>A modern, strongly-typed, and modular FastAPI wrapper over Delhi Metro (DMRC) and Noida Metro (NMRC) passenger APIs, optimized for cloud production.</i></p>
 
   [![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
   [![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)](https://www.python.org/)
@@ -35,11 +35,12 @@ pinned: false
 
 ## ✨ Premium Features
 - **☁️ Cloud Native**: Containerized with Docker and hosted 24/7 on Hugging Face Spaces for zero-downtime availability.
+- **🌊 Unified Network Coverage**: Supports both the extensive Delhi Metro (DMRC) network and the Noida Metro Aqua Line (NMRC).
 - **🎨 Modern Developer UI**: Ditch standard Swagger for a custom, glassmorphic **Scalar** dashboard with integrated dark mode and real-time request testing.
 - **⚡ Fully Asynchronous**: Built entirely on async components (`httpx`, `asyncio`, and `FastAPI`) for non-blocking I/O and high concurrency.
 - **🛡️ Strongly Typed**: Uses strict `Pydantic v2` models guaranteeing data validation, serialization, and explicit API contracts.
 - **🔄 Auto-Deploy Pipeline**: GitHub Actions CI/CD automatically syncs repository changes directly to the Hugging Face production server.
-- **🧩 Modular Design**: Domain-driven API design grouping related endpoints intelligently.
+- **🧩 Modular Design**: Domain-driven API design grouping related endpoints intelligently by transit authority.
 - **🛠️ Modern Tooling**: Dependency and environment management powered by `uv` for blazing-fast setups.
 
 ---
@@ -54,31 +55,35 @@ The API is deployed and accessible globally. No authentication is required for `
 
 ### Quick Test (cURL)
 ```bash
+# Fetch all DMRC lines
 curl -X GET "https://siddharth7307-delhi-metro-api.hf.space/api/v1/dmrc/lines" -H "accept: application/json"
+
+# Fetch Noida Metro (Aqua Line) Stations
+curl -X GET "https://siddharth7307-delhi-metro-api.hf.space/api/v1/nmrc/stations" -H "accept: application/json"
 ```
 
 ## 🏗️ Codebase & Architecture Overview
-This wrapper acts as a robust middle-layer over DMRC passenger APIs, adding type safety and improved domain structure.
+This wrapper acts as a robust middle-layer over DMRC and NMRC passenger APIs and websites, adding type safety, structural integrity, and improved domain structure.
 
 - **`app.main` (Entry Point)**: Houses the FastAPI application instance (`app`), handles CORS setup, binds exception handlers, and mounts domain routers.
 - **API Routers (`/api/v1/...`)**: Code is divided logically by entity:
-  - `Journeys`: Handles train timings, complete journeys, and fare-route calculators.
-  - `Stations & Lines`: Exposes core network topology including lines, stations, and search mechanisms.
-  - `Maps`: Manages assets like network images/PDFs across different metro families.
-- **Async Clients**: Uses asynchronous `httpx.AsyncClient` HTTP sessions natively, managing persistent connections and efficiently pooling API requests to upstream DMRC servers.
-- **Pydantic Schemas**: Responses from raw DMRC APIs are parsed, validated, and sometimes normalized into cleaner formats before sending them to clients.
+  - **`DMRC Journeys`**: Handles train timings, complete journeys, and fare-route calculators for Delhi Metro.
+  - **`DMRC Stations & Lines`**: Exposes core network topology including lines, stations, and search mechanisms.
+  - **`NMRC`**: Specialized endpoints targeting the Aqua Line's journey calculation and station catalog.
+  - **`Maps`**: Manages assets like network images/PDFs across different metro families.
+- **HTTP Clients**: Uses asynchronous `httpx.AsyncClient` for modern JSON APIs, while utilizing robust fallback adapters (`urllib`) for fragile upstream servers.
 
 ## 🛠️ Tech Stack
 | Component | Technology | Description |
 | :--- | :--- | :--- |
 | **Framework** | FastAPI | High-performance asynchronous framework for APIs. |
 | **Validation**| Pydantic v2 | Standardized data validation using Python type hints. |
-| **HTTP** | HTTPX | Next-generation async HTTP client for DMRC requests. |
+| **HTTP** | HTTPX & urllib | Next-generation async HTTP client for DMRC and stable urllib for NMRC. |
 | **Runtime** | uv | An extremely fast Python package manager and resolver. |
 
 ## 🚀 Local Development
 
-Ensure you have uv installed.
+Ensure you have [uv](https://github.com/astral-sh/uv) installed.
 
 ```bash
 # 1. Sync dependencies
@@ -88,8 +93,8 @@ uv sync
 uv run uvicorn app.main:app --reload
 ```
 
-**Explore the Documentation:**
-- **Swagger UI**: http://127.0.0.1:8000/docs
+**Explore the Documentation Locally:**
+- **Scalar UI**: http://127.0.0.1:8000/docs
 - **ReDoc**: http://127.0.0.1:8000/redoc
 - **OpenAPI JSON**: http://127.0.0.1:8000/openapi.json
 
@@ -99,17 +104,21 @@ uv run uvicorn app.main:app --reload
 
 *Base Route Prefix: `/api/v1`*
 
-### 🏥 Core & Network
+### 🏥 Core
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/health` | Application health check status |
+
+### 🚇 DMRC Network & Stations
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
 | `GET` | `/dmrc/lines` | Get all metro lines |
 | `GET` | `/dmrc/notifications` | Fetch latest DMRC notifications |
 | `GET` | `/dmrc/stations/search` | Search for stations |
 | `GET` | `/dmrc/lines/{line_code}/stations` | Get stations for a specific line |
 | `GET` | `/dmrc/stations/{station_code}` | Get specific station details |
 
-### 🛤️ Journeys
+### 🛤️ DMRC Journeys
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/dmrc/journeys/fare-route` | Default fare and route calculation |
@@ -119,6 +128,12 @@ uv run uvicorn app.main:app --reload
 | `GET` | `/dmrc/journeys/first-last-train/least-distance`| First/last timings (least distance route) |
 | `GET` | `/dmrc/journeys/first-last-train/minimum-interchange`| First/last timings (min interchange route) |
 | `GET` | `/dmrc/journeys/complete` | Complete journey breakdown |
+
+### 🌊 NMRC (Aqua Line)
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/nmrc/stations` | Get all Noida Metro stations |
+| `GET` | `/nmrc/journeys/plan` | Journey fare, distance, and time calculator for the Aqua Line |
 
 ### 🗺️ Maps & Assets
 | Method | Endpoint | Description |
