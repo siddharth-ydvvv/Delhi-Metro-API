@@ -49,24 +49,24 @@ pinned: false
 
 The API is deployed and accessible globally. No authentication is required for `v1` endpoints.
 
-* **Base Live URL:** `https://siddharth7307-delhi-metro-api.hf.space/api/v1`
+* **Base Live URL:** `https://siddharth7307-delhi-metro-api.hf.space/api/v2`
 * **Interactive Scalar Dashboard:** `https://siddharth7307-delhi-metro-api.hf.space/docs`
 * **Alternative ReDoc UI:** `https://siddharth7307-delhi-metro-api.hf.space/redoc`
 
 ### Quick Test (cURL)
 ```bash
 # Fetch all DMRC lines
-curl -X GET "https://siddharth7307-delhi-metro-api.hf.space/api/v1/dmrc/lines" -H "accept: application/json"
+curl -X GET "https://siddharth7307-delhi-metro-api.hf.space/api/v2/dmrc/lines" -H "accept: application/json"
 
 # Fetch Noida Metro (Aqua Line) Stations
-curl -X GET "https://siddharth7307-delhi-metro-api.hf.space/api/v1/nmrc/stations" -H "accept: application/json"
+curl -X GET "https://siddharth7307-delhi-metro-api.hf.space/api/v2/nmrc/stations" -H "accept: application/json"
 ```
 
 ## 🏗️ Codebase & Architecture Overview
 This wrapper acts as a robust middle-layer over DMRC and NMRC passenger APIs and websites, adding type safety, structural integrity, and improved domain structure.
 
 - **`app.main` (Entry Point)**: Houses the FastAPI application instance (`app`), handles CORS setup, binds exception handlers, and mounts domain routers.
-- **API Routers (`/api/v1/...`)**: Code is divided logically by entity:
+- **API Routers (`/api/v2/...`)**: Code is divided logically by entity:
   - **`DMRC Journeys`**: Handles train timings, complete journeys, and fare-route calculators for Delhi Metro.
   - **`DMRC Stations & Lines`**: Exposes core network topology including lines, stations, and search mechanisms.
   - **`NMRC`**: Specialized endpoints targeting the Aqua Line's journey calculation and station catalog.
@@ -102,7 +102,7 @@ uv run uvicorn app.main:app --reload
 
 ## 🌐 API Endpoints
 
-*Base Route Prefix: `/api/v1`*
+*Base Route Prefix: `/api/v2`*
 
 ### 🏥 Core
 | Method | Endpoint | Description |

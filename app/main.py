@@ -40,14 +40,14 @@ Here are some common usage examples to get you started quickly.
 Calculate fare, route, and travel time between Rajiv Chowk (`RG`) and Dwarka Sector 21 (`DW21`).
 
 ```bash
-curl -X GET "https://siddharth7307-delhi-metro-api.hf.space/api/v1/dmrc/journeys/fare-route/least-distance?from_station_code=RG&to_station_code=DW21" -H "accept: application/json"
+curl -X GET "https://siddharth7307-delhi-metro-api.hf.space/api/v2/dmrc/journeys/fare-route/least-distance?from_station_code=RG&to_station_code=DW21" -H "accept: application/json"
 ```
 
 ### 2. Plan a Noida Metro (Aqua Line) Journey
 Find the fare and stations between Noida Sector 51 (`1`) and Knowledge Park (`16`).
 
 ```javascript
-fetch("https://siddharth7307-delhi-metro-api.hf.space/api/v1/nmrc/journeys/plan?from=1&to=16")
+fetch("https://siddharth7307-delhi-metro-api.hf.space/api/v2/nmrc/journeys/plan?from=1&to=16")
   .then(response => response.json())
   .then(data => console.log(data));
 ```
@@ -57,7 +57,7 @@ Retrieve a full catalog of operating lines, including their hex colors and termi
 
 ```python
 import requests
-response = requests.get("https://siddharth7307-delhi-metro-api.hf.space/api/v1/dmrc/lines")
+response = requests.get("https://siddharth7307-delhi-metro-api.hf.space/api/v2/dmrc/lines")
 print(response.json())
 ```
 
@@ -73,7 +73,7 @@ The code snippets generated on the right side of this dashboard are **100% produ
 ---
 
 ## 🔒 Authentication & Limits
-This API is currently open for public access. No API keys are required for `v1` endpoints. We recommend caching static responses (like station lists) locally to minimize unnecessary network requests.
+This API is currently open for public access. No API keys are required for `v2` endpoints. We recommend caching static responses (like station lists) locally to minimize unnecessary network requests.
 """
 
 
@@ -89,7 +89,7 @@ async def lifespan(_: FastAPI):
 # Setup FastAPI without the rogue function inside!
 app = FastAPI(
     title="Delhi Metro Premium API",
-    version="1.0.0",
+    version="2.0.0",
     description=API_DESCRIPTION,
     debug=settings.debug,
     lifespan=lifespan,
@@ -183,9 +183,9 @@ async def custom_scalar_ui_html():
     """)
 
 # This is the route UptimeRobot will ping!
-@app.get("/api/v1")
+@app.get("/api/v2")
 def health_check():
     return {"status": "healthy", "message": "Delhi Metro API is Live 24/7!"}
 
 
-app.include_router(api_router, prefix="/api/v1")
+app.include_router(api_router, prefix="/api/v2")
