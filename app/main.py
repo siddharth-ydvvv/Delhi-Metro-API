@@ -185,6 +185,28 @@ def root_redirect():
     return RedirectResponse(url='/docs')
 
 
+from fastapi.openapi.utils import get_openapi
+
+@app.get("/openapi-v1.json", include_in_schema=False)
+def get_openapi_v1():
+    routes_v1 = [r for r in app.routes if getattr(r, "path", "").startswith("/api/v1")]
+    return get_openapi(
+        title="Delhi Metro Premium API",
+        version="1.0.0",
+        description="**Legacy v1 Endpoints.** Please upgrade to v2 for Noida Metro (Aqua Line) support.",
+        routes=routes_v1,
+    )
+
+@app.get("/openapi-v2.json", include_in_schema=False)
+def get_openapi_v2():
+    routes_v2 = [r for r in app.routes if getattr(r, "path", "").startswith("/api/v2")]
+    return get_openapi(
+        title="Delhi Metro Premium API",
+        version="2.0.0",
+        description=API_DESCRIPTION,
+        routes=routes_v2,
+    )
+
 @app.get("/docs", include_in_schema=False)
 async def custom_scalar_ui_html():
     """Custom Scalar UI for premium API documentation."""
@@ -196,17 +218,38 @@ async def custom_scalar_ui_html():
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <style>
-          body { margin: 0; padding: 0; background-color: #0f0f11; }
+          body { margin: 0; padding: 0; background-color: #0f0f11; color: white; font-family: sans-serif; }
+          .header { padding: 12px 20px; display: flex; justify-content: flex-end; align-items: center; background: #151518; border-bottom: 1px solid #2a2a2e; }
+          select { padding: 6px 10px; background: #222226; color: white; border: 1px solid #444; border-radius: 4px; outline: none; cursor: pointer; font-size: 14px;}
         </style>
       </head>
       <body>
-        <script
-          id="api-reference"
-          data-url="/openapi.json"
-          data-theme="deepSpace"
-          data-proxy-url=""
-        ></script>
-        <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+        <div class="header">
+          <label style="margin-right: 12px; font-weight: 500; font-size: 14px; color: #a0a0a0;">API Version:</label>
+          <select id="version-selector" onchange="changeVersion(this.value)">
+            <option value="/openapi-v2.json">v2 (Latest - Noida Metro Support)</option>
+            <option value="/openapi-v1.json">v1 (Legacy)</option>
+          </select>
+        </div>
+        <div id="scalar-container"></div>
+        
+        <script>
+          function loadScalar(url) {
+              const container = document.getElementById('scalar-container');
+              container.innerHTML = '';
+              const script1 = document.createElement('script');
+              script1.id = 'api-reference';
+              script1.setAttribute('data-url', url);
+              script1.setAttribute('data-theme', 'deepSpace');
+              container.appendChild(script1);
+              
+              const script2 = document.createElement('script');
+              script2.src = 'https://cdn.jsdelivr.net/npm/@scalar/api-reference';
+              container.appendChild(script2);
+          }
+          function changeVersion(url) { loadScalar(url); }
+          loadScalar('/openapi-v2.json');
+        </script>
       </body>
     </html>
     """)
