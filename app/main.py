@@ -73,7 +73,9 @@ The code snippets generated on the right side of this dashboard are **100% produ
 ---
 
 ## 🔒 Authentication & Limits
-This API is currently open for public access. No API keys are required for `v2` endpoints. We recommend caching static responses (like station lists) locally to minimize unnecessary network requests.
+This API is currently open for public access. No API keys are required for `v1` or `v2` endpoints. We strongly recommend caching static responses (like station lists) locally to minimize unnecessary network requests.
+
+*Note: Both `/api/v1` and `/api/v2` endpoints are supported to ensure backwards compatibility for existing applications.*
 """
 
 
@@ -183,9 +185,11 @@ async def custom_scalar_ui_html():
     """)
 
 # This is the route UptimeRobot will ping!
+@app.get("/api/v1")
 @app.get("/api/v2")
 def health_check():
     return {"status": "healthy", "message": "Delhi Metro API is Live 24/7!"}
 
-
+# Mount both versions for backwards compatibility
+app.include_router(api_router, prefix="/api/v1")
 app.include_router(api_router, prefix="/api/v2")
