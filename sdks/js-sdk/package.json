@@ -1,7 +1,7 @@
 {
-  "name": "delhi-metro-sdk",
+  "name": "metro-route-sdk",
   "version": "0.1.0",
-  "description": "Official JavaScript/TypeScript SDK for the Delhi & Noida Metro Premium API.",
+  "description": "Official JavaScript/TypeScript SDK for the Metro Route Premium API.",
   "main": "index.js",
   "types": "index.d.ts",
   "type": "module",

@@ -1,11 +1,11 @@
-# Delhi Metro SDK (JavaScript)
+# Metro Route SDK (JavaScript)
 
 The official JavaScript/TypeScript client library for the Delhi & Noida Metro Premium API.
 
 ## Installation
 
 ```bash
-npm install delhi-metro-sdk
+npm install metro-route-sdk
 ```
 
 ## Usage
@@ -15,9 +15,9 @@ The SDK uses the native `fetch` API and is fully asynchronous. It works seamless
 ### Example
 
 ```javascript
-import { DelhiMetroClient } from 'delhi-metro-sdk';
+import { MetroRouteClient } from 'metro-route-sdk';
 
-const client = new DelhiMetroClient();
+const client = new MetroRouteClient();
 
 async function main() {
     // Get all operating lines

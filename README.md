@@ -1,5 +1,5 @@
 ---
-title: Delhi Metro API
+title: Metro Route API
 emoji: 🚇
 colorFrom: green
 colorTo: blue
@@ -9,7 +9,7 @@ pinned: false
 ---
 
 <div align="center">
-  <h1>🚇 Delhi & Noida Metro Premium API</h1>
+  <h1>🚇 Metro Route Premium API</h1>
   <p><i>A modern, strongly-typed, and modular FastAPI wrapper over Delhi Metro (DMRC) and Noida Metro (NMRC) passenger APIs, optimized for cloud production.</i></p>
 
   [![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)

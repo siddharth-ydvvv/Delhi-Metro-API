@@ -3,12 +3,12 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "delhi-metro-sdk"
+name = "metro-route-sdk"
 version = "0.1.0"
 authors = [
   { name="Siddharth", email="app.details@zohomail.in" },
 ]
-description = "Official Python SDK for the Delhi & Noida Metro Premium API."
+description = "Official Python SDK for the Metro Route Premium API."
 readme = "README.md"
 requires-python = ">=3.8"
 classifiers = [

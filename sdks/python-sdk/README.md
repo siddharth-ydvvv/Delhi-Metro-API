@@ -1,11 +1,11 @@
-# Delhi Metro SDK (Python)
+# Metro Route SDK (Python)
 
 The official Python client library for the Delhi & Noida Metro Premium API.
 
 ## Installation
 
 ```bash
-pip install delhi-metro-sdk
+pip install metro-route-sdk
 ```
 
 ## Usage
@@ -15,10 +15,10 @@ This SDK provides both synchronous and asynchronous clients.
 ### Synchronous Client
 
 ```python
-from delhimetro import DelhiMetro
+from metro_route import MetroRouteClient
 
 # Initialize the client
-client = DelhiMetro()
+client = MetroRouteClient()
 
 # Get all operating lines
 lines = client.get_lines()
@@ -33,11 +33,11 @@ print(journey)
 
 ```python
 import asyncio
-from delhimetro import AsyncDelhiMetro
+from metro_route import AsyncMetroRouteClient
 
 async def main():
     # Use async context manager for proper connection pooling
-    async with AsyncDelhiMetro() as client:
+    async with AsyncMetroRouteClient() as client:
         # Get Noida Metro stations
         stations = await client.get_nmrc_stations()
         print(stations)

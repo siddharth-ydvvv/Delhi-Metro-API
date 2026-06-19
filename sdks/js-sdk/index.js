@@ -1,4 +1,4 @@
-export class DelhiMetroClient {
+export class MetroRouteClient {
   constructor(baseUrl = "https://siddharth7307-delhi-metro-api.hf.space/api/v2") {
     this.baseUrl = baseUrl.replace(/\/$/, "");
   }
@@ -19,7 +19,7 @@ export class DelhiMetroClient {
     });
 
     if (!response.ok) {
-      throw new Error(`Delhi Metro API Error: ${response.status} ${response.statusText}`);
+      throw new Error(`Metro Route API Error: ${response.status} ${response.statusText}`);
     }
 
     return await response.json();

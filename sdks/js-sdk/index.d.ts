@@ -1,4 +1,4 @@
-export class DelhiMetroClient {
+export class MetroRouteClient {
   constructor(baseUrl?: string);
 
   getLines(): Promise<any[]>;

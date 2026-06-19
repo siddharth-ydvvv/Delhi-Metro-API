@@ -18,9 +18,9 @@ from app.core.errors import UpstreamApiError
 
 # --- PREMIUM DOCUMENTATION CONTENT ---
 API_DESCRIPTION = """
-# 🚇 Delhi Metro & Noida Metro API
+# 🚇 Metro Route API
 
-Welcome to the official developer documentation for the **Delhi & Noida Metro Premium API**. This RESTful API provides lightning-fast access to network data, optimized for modern web and mobile applications.
+Welcome to the official developer documentation for the **Metro Route Premium API**. This RESTful API provides lightning-fast access to network data, optimized for modern web and mobile applications.
 
 ---
 
@@ -32,43 +32,45 @@ Welcome to the official developer documentation for the **Delhi & Noida Metro Pr
 
 ---
 
-## 💻 Quick Start Examples
+## 📦 Official SDKs (New!)
 
-Here are some common usage examples to get you started quickly.
+We now offer official **Python** and **JavaScript** SDKs for native integration! The `metro-route-sdk` dramatically simplifies fetching data by providing strongly-typed, native methods.
 
-### 1. Plan a Delhi Metro Journey (Least Distance)
-Calculate fare, route, and travel time between Rajiv Chowk (`RG`) and Dwarka Sector 21 (`DW21`).
-
-```bash
-curl -X GET "https://siddharth7307-delhi-metro-api.hf.space/api/v2/dmrc/journeys/fare-route/least-distance?from_station_code=RG&to_station_code=DW21" -H "accept: application/json"
-```
-
-### 2. Plan a Noida Metro (Aqua Line) Journey
-Find the fare and stations between Noida Sector 51 (`1`) and Knowledge Park (`16`).
-
-```javascript
-fetch("https://siddharth7307-delhi-metro-api.hf.space/api/v2/nmrc/journeys/plan?from=1&to=16")
-  .then(response => response.json())
-  .then(data => console.log(data));
-```
-
-### 3. Fetch All Operating Lines
-Retrieve a full catalog of operating lines, including their hex colors and terminal stations.
-
+### 🐍 Python SDK (`metro-route-sdk`)
+Supports both synchronous and asynchronous (asyncio) workflows!
 ```python
-import requests
-response = requests.get("https://siddharth7307-delhi-metro-api.hf.space/api/v2/dmrc/lines")
-print(response.json())
+# pip install metro-route-sdk
+from metro_route import AsyncMetroRouteClient
+import asyncio
+
+async def main():
+    async with AsyncMetroRouteClient() as client:
+        # Plan a DMRC journey
+        dmrc_plan = await client.plan_journey(from_station="RG", to_station="DW21")
+        
+        # Plan a Noida Metro journey
+        nmrc_plan = await client.plan_nmrc_journey(from_station_id="1", to_station_id="16")
+        
+        print(dmrc_plan, nmrc_plan)
+
+asyncio.run(main())
 ```
 
----
+### 🟨 JavaScript/TypeScript SDK (`metro-route-sdk`)
+Fully typed, native `fetch` wrapper for Node.js and the Browser.
+```javascript
+// npm install metro-route-sdk
+import { MetroRouteClient } from 'metro-route-sdk';
 
-## 🚀 SDKs & Code Generation
+const client = new MetroRouteClient();
 
-The code snippets generated on the right side of this dashboard are **100% production-ready**. 
-1. Click on any endpoint from the sidebar (e.g., `GET /nmrc/stations`).
-2. On the right panel, select your preferred environment (e.g., select **JavaScript -> Fetch** or **Python -> Requests**).
-3. Copy and paste the snippet directly into your application!
+async function run() {
+    const dmrc = await client.planJourney("RG", "DW21");
+    const nmrc = await client.planNmrcJourney("1", "16");
+    console.log(dmrc, nmrc);
+}
+run();
+```
 
 ---
 
@@ -88,7 +90,7 @@ async def lifespan(_: FastAPI):
 
 # Setup FastAPI without the rogue function inside!
 app = FastAPI(
-    title="Delhi Metro Premium API",
+    title="Metro Route Premium API",
     version="2.0.0",
     description=API_DESCRIPTION,
     debug=settings.debug,
@@ -132,7 +134,7 @@ async def deprecation_warning_middleware(request: Request, call_next):
 ======================================================================
   ⚠️  DEPRECATION WARNING ⚠️
 
-  You are accessing an older version (v1) of the Delhi Metro API!
+  You are accessing an older version (v1) of the Metro Route API!
   
    🚀 A new, shiny v2 is available with Noida Metro (Aqua Line) 
       support and better performance!
@@ -191,7 +193,7 @@ from fastapi.openapi.utils import get_openapi
 def get_openapi_v1():
     routes_v1 = [r for r in app.routes if getattr(r, "path", "").startswith("/api/v1")]
     return get_openapi(
-        title="Delhi Metro Premium API",
+        title="Metro Route Premium API",
         version="1.0.0",
         description="**Legacy v1 Endpoints.** Please upgrade to v2 for Noida Metro (Aqua Line) support.",
         routes=routes_v1,
@@ -201,7 +203,7 @@ def get_openapi_v1():
 def get_openapi_v2():
     routes_v2 = [r for r in app.routes if getattr(r, "path", "").startswith("/api/v2")]
     return get_openapi(
-        title="Delhi Metro Premium API",
+        title="Metro Route Premium API",
         version="2.0.0",
         description=API_DESCRIPTION,
         routes=routes_v2,
@@ -214,7 +216,7 @@ async def custom_scalar_ui_html():
     <!DOCTYPE html>
     <html>
       <head>
-        <title>Delhi Metro API - Documentation</title>
+        <title>Metro Route API - Documentation</title>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <style>
@@ -258,7 +260,7 @@ async def custom_scalar_ui_html():
 @app.get("/api/v1")
 @app.get("/api/v2")
 def health_check():
-    return {"status": "healthy", "message": "Delhi Metro API is Live 24/7!"}
+    return {"status": "healthy", "message": "Metro Route API is Live 24/7!"}
 
 # Mount both versions for backwards compatibility
 app.include_router(api_router, prefix="/api/v1")

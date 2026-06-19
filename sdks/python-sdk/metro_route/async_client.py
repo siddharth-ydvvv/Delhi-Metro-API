@@ -1,8 +1,8 @@
 import httpx
 from typing import Optional, Dict, Any, List
 
-class AsyncDelhiMetro:
-    """Asynchronous Client for the Delhi & Noida Metro API."""
+class AsyncMetroRouteClient:
+    """Asynchronous Client for the Metro Route Premium API."""
     
     def __init__(self, base_url: str = "https://siddharth7307-delhi-metro-api.hf.space/api/v2"):
         self.base_url = base_url.rstrip("/")
