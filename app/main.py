@@ -73,9 +73,7 @@ The code snippets generated on the right side of this dashboard are **100% produ
 ---
 
 ## 🔒 Authentication & Limits
-This API is currently open for public access. No API keys are required for `v1` or `v2` endpoints. We strongly recommend caching static responses (like station lists) locally to minimize unnecessary network requests.
-
-*Note: Both `/api/v1` and `/api/v2` endpoints are supported to ensure backwards compatibility for existing applications.*
+This API is currently open for public access. No API keys are required for `v2` endpoints. We strongly recommend caching static responses (like station lists) locally to minimize unnecessary network requests.
 """
 
 
@@ -123,6 +121,35 @@ app = FastAPI(
         },
     ]
 )
+
+import sys
+
+@app.middleware("http")
+async def deprecation_warning_middleware(request: Request, call_next):
+    if request.url.path.startswith("/api/v1"):
+        warning_msg = """
+\033[93m
+======================================================================
+  ⚠️  DEPRECATION WARNING ⚠️
+
+  You are accessing an older version (v1) of the Delhi Metro API!
+  
+   🚀 A new, shiny v2 is available with Noida Metro (Aqua Line) 
+      support and better performance!
+
+  Please upgrade your client to use '/api/v2/...' instead.
+======================================================================
+\033[0m
+"""
+        print(warning_msg, file=sys.stderr)
+        
+    response = await call_next(request)
+    
+    if request.url.path.startswith("/api/v1"):
+        response.headers["Deprecation"] = "true"
+        response.headers["Warning"] = '299 - "Deprecated API: Please upgrade to v2"'
+        
+    return response
 
 app.add_middleware(
     CORSMiddleware,
