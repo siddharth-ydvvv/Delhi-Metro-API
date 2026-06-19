@@ -1,0 +1,26 @@
+{
+  "name": "delhi-metro-sdk",
+  "version": "0.1.0",
+  "description": "Official JavaScript/TypeScript SDK for the Delhi & Noida Metro Premium API.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "delhi",
+    "metro",
+    "dmrc",
+    "noida",
+    "nmrc",
+    "api",
+    "sdk"
+  ],
+  "author": "Siddharth",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sidd-harth830/Delhi-Metro-API"
+  }
+}
