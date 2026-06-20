@@ -73,7 +73,7 @@ jobs:
         if: steps.check.outputs.js_sdk == 'true'
         working-directory: sdks/js-sdk
         run: |
-          npm ci
+          npm ci --legacy-peer-deps
           npm run build --if-present
 
       - name: Publish to NPM
@@ -108,7 +108,7 @@ jobs:
         if: steps.check.outputs.js_cli == 'true'
         working-directory: sdks/js-cli
         run: |
-          npm ci
+          npm ci --legacy-peer-deps
           npm run build --if-present
 
       - name: Publish to NPM
