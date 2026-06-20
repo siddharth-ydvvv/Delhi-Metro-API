@@ -18,7 +18,12 @@ classifiers = [
 ]
 dependencies = [
     "httpx>=0.24.0",
+    "rich>=13.0.0",
+    "questionary>=2.0.0",
 ]
+
+[project.scripts]
+metro-route = "metro_route.cli:main"
 
 [project.urls]
 "Homepage" = "https://github.com/sidd-harth830/Delhi-Metro-API"

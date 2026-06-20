@@ -1,0 +1,2 @@
+[console_scripts]
+metro-route = metro_route.cli:main
