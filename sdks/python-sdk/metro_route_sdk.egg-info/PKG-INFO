@@ -13,6 +13,7 @@ Description-Content-Type: text/markdown
 Requires-Dist: httpx>=0.24.0
 Requires-Dist: rich>=13.0.0
 Requires-Dist: questionary>=2.0.0
+Requires-Dist: click>=8.1.0
 
 # Metro Route SDK (Python)
 

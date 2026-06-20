@@ -1,4 +1,7 @@
 import sys
+import time
+import json
+import click
 import questionary
 from rich.console import Console
 from rich.panel import Panel
@@ -8,6 +11,7 @@ from rich import print as rprint
 from metro_route.client import MetroRouteClient
 
 console = Console()
+client = MetroRouteClient()
 
 def print_banner():
     banner = Text(
@@ -17,7 +21,7 @@ def print_banner():
         style="bold cyan",
         justify="center"
     )
-    subtitle = Text("The Ultimate Terminal Interface for Metro Navigation", style="italic rgb(255,204,0)", justify="center")
+    subtitle = Text("Metro Route SDK - Developer Tools", style="italic rgb(255,204,0)", justify="center")
     
     rprint(Panel(
         Text.assemble(banner, "\n", subtitle),
@@ -28,10 +32,20 @@ def print_banner():
 def print_error(msg):
     console.print(f"[bold red]Error:[/bold red] {msg}")
 
-def main():
-    print_banner()
+@click.group(invoke_without_command=True)
+@click.pass_context
+def cli(ctx):
+    """Metro Route Developer CLI.
     
-    client = MetroRouteClient()
+    If run without commands, it opens the interactive journey planner.
+    """
+    if ctx.invoked_subcommand is None:
+        plan()
+
+@cli.command()
+def plan():
+    """Interactive terminal journey planner."""
+    print_banner()
     
     network = questionary.select(
         "Select Metro Network:",
@@ -56,11 +70,9 @@ def main():
         try:
             if network == "DMRC":
                 stations_data = client.search_stations("")
-                # map station_name -> station_code
                 choices = { s['station_name']: s['station_code'] for s in stations_data }
             else:
                 stations_data = client.get_nmrc_stations()
-                # map name -> id
                 choices = { s['name']: s['id'] for s in stations_data }
         except Exception as e:
             print_error(str(e))
@@ -136,8 +148,8 @@ def main():
     grid.add_column(justify="right")
     
     grid.add_row(
-        Text(f"From: {route.get('source', from_station_name)}", style="bold rgb(255,204,0)"),
-        Text(f"To: {route.get('destination', to_station_name)}", style="bold rgb(255,204,0)")
+        Text(f"From: {route.get('source')}", style="bold rgb(255,204,0)"),
+        Text(f"To: {route.get('destination')}", style="bold rgb(255,204,0)")
     )
     
     grid.add_row("\n", "\n")
@@ -169,6 +181,61 @@ def main():
     grid.add_row(path_text)
     
     rprint(Panel(grid, title=panel_title, border_style="rgb(0,255,204)", padding=(1, 2)))
+
+@cli.command()
+def doctor():
+    """Run API health and latency checks."""
+    console.print(Panel("[bold cyan]🩺 Metro Route SDK Doctor[/bold cyan]", border_style="cyan"))
     
+    with console.status("Checking API connectivity..."):
+        start_time = time.time()
+        try:
+            client.search_stations("Rajiv")
+            latency = int((time.time() - start_time) * 1000)
+            console.print("✅ [bold green]API Connectivity:[/bold green] Online")
+            
+            color = "green" if latency < 500 else "yellow"
+            console.print(f"⚡ [bold cyan]API Latency:[/bold cyan] [{color}]{latency}ms[/{color}]")
+        except Exception as e:
+            console.print("❌ [bold red]API Connectivity:[/bold red] Failed")
+            console.print(f"[bold red]Details:[/bold red] {e}")
+
+@cli.command()
+@click.option('--network', default='DMRC', help='Network to export (DMRC/NMRC).')
+@click.option('--out', default='stations.json', help='Output file path.')
+def export(network, out):
+    """Export all station data to a local JSON file."""
+    console.print(Panel(f"[bold cyan]💾 Export Stations ({network})[/bold cyan]", border_style="cyan"))
+    
+    with console.status(f"Fetching {network} stations and saving to {out}..."):
+        try:
+            if network.upper() == "DMRC":
+                data = client.search_stations("")
+            else:
+                data = client.get_nmrc_stations()
+                
+            with open(out, 'w', encoding='utf-8') as f:
+                json.dump(data, f, indent=2)
+                
+            console.print(f"✅ [bold green]Successfully exported data to {out}![/bold green]")
+        except Exception as e:
+            console.print(f"❌ [bold red]Export failed:[/bold red] {e}")
+
+@cli.command()
+def repl():
+    """Launch an interactive REPL with the SDK pre-loaded."""
+    console.print("[bold cyan]🚇 Metro Route SDK Interactive REPL[/bold cyan]")
+    console.print("The [bold yellow]client[/bold yellow] object is already initialized for you.")
+    console.print("Example: [italic]client.search_stations('')[/italic]\n")
+    
+    import code
+    variables = globals().copy()
+    variables.update(locals())
+    shell = code.InteractiveConsole(variables)
+    shell.interact()
+
+def main():
+    cli()
+
 if __name__ == "__main__":
     main()
