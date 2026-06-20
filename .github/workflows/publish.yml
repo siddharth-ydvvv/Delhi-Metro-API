@@ -1,0 +1,119 @@
+name: Publish SDKs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'sdks/python-sdk/**'
+      - 'sdks/js-sdk/**'
+      - 'sdks/js-cli/**'
+
+jobs:
+  publish-python:
+    name: Publish Python SDK to PyPI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Check for changes
+        id: check
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            python:
+              - 'sdks/python-sdk/**'
+
+      - name: Install build tools
+        if: steps.check.outputs.python == 'true'
+        run: python -m pip install --upgrade pip build twine
+
+      - name: Build distribution
+        if: steps.check.outputs.python == 'true'
+        working-directory: sdks/python-sdk
+        run: python -m build
+
+      - name: Publish to PyPI
+        if: steps.check.outputs.python == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: sdks/python-sdk/dist/
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          # Alternatively, you can use Trusted Publishing without a password by
+          # configuring OIDC in PyPI and removing the password field.
+
+  publish-js-sdk:
+    name: Publish JS SDK to NPM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Check for changes
+        id: check
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            js_sdk:
+              - 'sdks/js-sdk/**'
+
+      - name: Install dependencies and build
+        if: steps.check.outputs.js_sdk == 'true'
+        working-directory: sdks/js-sdk
+        run: |
+          npm ci
+          npm run build --if-present
+
+      - name: Publish to NPM
+        if: steps.check.outputs.js_sdk == 'true'
+        working-directory: sdks/js-sdk
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  publish-js-cli:
+    name: Publish JS CLI to NPM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Check for changes
+        id: check
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            js_cli:
+              - 'sdks/js-cli/**'
+
+      - name: Install dependencies and build
+        if: steps.check.outputs.js_cli == 'true'
+        working-directory: sdks/js-cli
+        run: |
+          npm ci
+          npm run build --if-present
+
+      - name: Publish to NPM
+        if: steps.check.outputs.js_cli == 'true'
+        working-directory: sdks/js-cli
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
