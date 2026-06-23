@@ -257,10 +257,13 @@ async def custom_scalar_ui_html():
     """)
 
 # This is the route UptimeRobot will ping!
-@app.get("/api/v1")
-@app.get("/api/v2")
-def health_check():
-    return {"status": "healthy", "message": "Metro Route API is Live 24/7!"}
+@app.get("/api/v1", operation_id="health_check_v1")
+def health_check_v1():
+    return {"status": "healthy", "message": "Metro Route API v1 is Live 24/7!"}
+
+@app.get("/api/v2", operation_id="health_check_v2")
+def health_check_v2():
+    return {"status": "healthy", "message": "Metro Route API v2 is Live 24/7!"}
 
 from fastapi import Depends
 from app.api.auth import validate_api_key
