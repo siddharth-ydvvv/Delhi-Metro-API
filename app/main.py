@@ -262,6 +262,9 @@ async def custom_scalar_ui_html():
 def health_check():
     return {"status": "healthy", "message": "Metro Route API is Live 24/7!"}
 
-# Mount both versions for backwards compatibility
-app.include_router(api_router, prefix="/api/v1")
-app.include_router(api_router, prefix="/api/v2")
+from fastapi import Depends
+from app.api.auth import validate_api_key
+
+# Mount both versions for backwards compatibility (Secured with API Key!)
+app.include_router(api_router, prefix="/api/v1", dependencies=[Depends(validate_api_key)])
+app.include_router(api_router, prefix="/api/v2", dependencies=[Depends(validate_api_key)])

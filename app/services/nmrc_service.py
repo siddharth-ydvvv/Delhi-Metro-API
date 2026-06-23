@@ -52,16 +52,19 @@ class NmrcService:
             timing_match = re.search(r'<strong>\s*Timing:\s*</strong>\s*([^\n<]+)', html_content, re.IGNORECASE)
             distance_match = re.search(r'<strong>\s*Distance:\s*</strong>\s*([^\n<]+)', html_content, re.IGNORECASE)
             fare_match = re.search(r'ticket-fare-card text-center bg-blue-dark mb-4.*?<p class="text-white"><i class="bi bi-currency-rupee"></i>\s*(\d+)/-</p>', html_content, re.DOTALL | re.IGNORECASE)
+            concessional_match = re.search(r'ticket-fare-card text-center bg-pink.*?<p class="text-white"><i class="bi bi-currency-rupee"></i>\s*(\d+)/-</p>', html_content, re.DOTALL | re.IGNORECASE)
 
             stations_count = int(stations_match.group(1)) if stations_match else 0
             timing = timing_match.group(1).strip() if timing_match else "Unknown"
             distance = distance_match.group(1).strip() if distance_match else "Unknown"
             fare = fare_match.group(1) if fare_match else "0"
+            concessional_fare = concessional_match.group(1) if concessional_match else "0"
 
             return NmrcJourneyPlan(
                 source=self.stations[source_id],
                 destination=self.stations[dest_id],
                 fare=fare,
+                concessional_fare=concessional_fare,
                 stations=stations_count,
                 time=timing
             )

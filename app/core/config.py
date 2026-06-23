@@ -33,12 +33,20 @@ class Settings(BaseSettings):
     )
     dmrc_frontend_timeout_seconds: float = Field(default=20.0, ge=1.0, le=60.0)
 
+    appwrite_endpoint: str = Field(default="https://cloud.appwrite.io/v1")
+    appwrite_project_id: str = Field(default="")
+    appwrite_database_id: str = Field(default="")
+    appwrite_api_key: str = Field(default="")
+    
+    # Static API key fallback
+    api_key: str = Field(default="dmrc-app-secure-key-2026", description="Static API key to validate requests when Appwrite is unavailable.")
+
     model_config = SettingsConfigDict(
         env_prefix="DMRC_",
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
+        extra="ignore"
     )
-
 
 settings = Settings()
