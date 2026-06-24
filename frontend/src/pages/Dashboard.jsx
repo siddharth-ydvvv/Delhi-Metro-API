@@ -219,7 +219,7 @@ const Dashboard = () => {
 
             <div className="mt-8">
                 {activeTab === 'profile' && (
-                    <div className="glass-panel p-8 rounded-2xl h-fit hover-lift max-w-2xl">
+                    <div className="glass-panel p-8 rounded-2xl h-fit max-w-2xl">
                         <div className="flex items-center gap-3 mb-8 pb-4 border-b border-border/40">
                             <Shield className="text-primary w-6 h-6" />
                             <h2 className="text-xl font-bold">Account Profile</h2>
@@ -268,7 +268,7 @@ const Dashboard = () => {
                 )}
 
                 {activeTab === 'api_keys' && (
-                    <div className="glass-panel p-8 rounded-2xl h-fit hover-lift max-w-2xl">
+                    <div className="glass-panel p-8 rounded-2xl h-fit max-w-2xl">
                         <div className="flex items-center gap-3 mb-8 pb-4 border-b border-border/40">
                             <Key className="text-primary w-6 h-6" />
                             <h2 className="text-xl font-bold">API Access</h2>
@@ -315,11 +315,22 @@ const Dashboard = () => {
                                 <h3 className="font-bold text-xl text-red-500 mb-2">Access Denied</h3>
                                 <p className="text-sm text-foreground/70 mb-4">Unfortunately, your request could not be approved at this time.</p>
                                 {adminMessage && (
-                                    <div className="bg-red-500/10 p-4 rounded-lg inline-block text-left border border-red-500/20 max-w-sm">
+                                    <div className="bg-red-500/10 p-4 rounded-lg inline-block text-left border border-red-500/20 max-w-sm mb-4">
                                         <p className="text-xs font-bold text-red-500 uppercase tracking-wider mb-1">Reason for Rejection:</p>
                                         <p className="text-sm font-medium text-red-600 dark:text-red-400">{adminMessage}</p>
                                     </div>
                                 )}
+                                <div>
+                                    <button 
+                                        onClick={() => {
+                                            setUsecase('');
+                                            setStatus('request');
+                                        }}
+                                        className="bg-red-500 hover:bg-red-600 text-white font-semibold px-6 py-2.5 rounded-xl transition-all shadow-md active:scale-95"
+                                    >
+                                        Submit New Request
+                                    </button>
+                                </div>
                             </div>
                         )}
 
@@ -358,7 +369,7 @@ const Dashboard = () => {
                 )}
 
                 {activeTab === 'api_docs' && (
-                    <div className="glass-panel p-8 rounded-2xl h-fit hover-lift w-full">
+                    <div className="glass-panel p-8 rounded-2xl h-fit w-full">
                         <div className="flex items-center gap-3 mb-8 pb-4 border-b border-border/40">
                             <BookOpen className="text-primary w-6 h-6" />
                             <h2 className="text-xl font-bold">API Integration Guide</h2>
@@ -430,7 +441,7 @@ response = requests.get(url, headers=headers, params=params)
                 )}
 
                 {activeTab === 'admin_redirect' && (
-                    <div className="glass-panel p-8 rounded-2xl h-fit hover-lift max-w-2xl text-center">
+                    <div className="glass-panel p-8 rounded-2xl h-fit max-w-2xl text-center">
                         <Shield className="w-16 h-16 text-accent mx-auto mb-6" />
                         <h2 className="text-2xl font-bold mb-4">Administrator Account</h2>
                         <p className="text-foreground/70 mb-8 max-w-md mx-auto">
@@ -446,7 +457,7 @@ response = requests.get(url, headers=headers, params=params)
                 )}
 
                 {activeTab === 'history' && (
-                    <div className="glass-panel p-8 rounded-2xl h-fit hover-lift max-w-4xl mx-auto">
+                    <div className="glass-panel p-8 rounded-2xl h-fit max-w-4xl mx-auto">
                         <div className="flex items-center gap-3 mb-8 pb-4 border-b border-border/40">
                             <History className="text-primary w-6 h-6" />
                             <h2 className="text-xl font-bold">API Request History</h2>
