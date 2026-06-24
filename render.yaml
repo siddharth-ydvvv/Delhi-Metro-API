@@ -2,11 +2,9 @@ services:
   - type: web
     name: delhi-metro-api
     env: python
-    buildCommand: npm install --prefix frontend && npm run build --prefix frontend && pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/v2
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.0
-      - key: NODE_VERSION
-        value: 20.0.0

@@ -268,22 +268,7 @@ from app.api.auth import validate_api_key
 app.include_router(api_router, prefix="/api/v1", dependencies=[Depends(validate_api_key)])
 app.include_router(api_router, prefix="/api/v2")
 
-# Developer Portal — served as static SPA
-import os
-from fastapi.responses import FileResponse
-frontend_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend", "dist")
-
-if os.path.isdir(frontend_dir):
-    # Mount static assets
-    app.mount("/assets", StaticFiles(directory=os.path.join(frontend_dir, "assets")), name="frontend-assets")
-    
-    # Catch-all route to serve React SPA
-    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
-    async def serve_react_app(full_path: str):
-        if full_path.startswith("api/") or full_path.startswith("docs") or full_path.startswith("openapi"):
-            return JSONResponse(status_code=404, content={"detail": "Not Found"})
-            
-        index_path = os.path.join(frontend_dir, "index.html")
-        if os.path.exists(index_path):
-            return FileResponse(index_path)
-        return JSONResponse(status_code=404, content={"detail": "Frontend not built"})
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+async def root_redirect():
+    """Redirect root to API documentation."""
+    return RedirectResponse(url="/docs")
