@@ -22,6 +22,18 @@
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+[data-theme="light"] {
+    --bg: #F9FAFB;
+    --bg-card: #FFFFFF;
+    --bg-elevated: #F3F4F6;
+    --text: #111827;
+    --text-muted: #4B5563;
+    --text-dim: #6B7280;
+    --border: rgba(0, 0, 0, 0.1);
+    --border-hover: rgba(0, 0, 0, 0.2);
+    --primary-muted: rgba(22, 163, 74, 0.15);
+}
+
 /* ─── Reset & Base ─── */
 *, *::before, *::after {
     margin: 0;
@@ -585,10 +597,51 @@ a {
     color: var(--text-muted);
 }
 
-/* ─── Admin Dashboard ─── */
 .admin-grid {
     display: grid;
     gap: 16px;
+}
+
+.admin-tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    justify-content: center;
+}
+
+.admin-tabs .btn {
+    opacity: 0.7;
+}
+
+.admin-tabs .btn.active {
+    opacity: 1;
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.color-picker-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.color-picker-wrapper input[type="color"] {
+    -webkit-appearance: none;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: transparent;
+}
+
+.color-picker-wrapper input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.color-picker-wrapper input[type="color"]::-webkit-color-swatch {
+    border: 2px solid var(--border);
+    border-radius: 8px;
 }
 
 .admin-request-card {

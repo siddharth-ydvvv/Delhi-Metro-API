@@ -14,6 +14,9 @@ appwriteScript.onload = () => {
 };
 document.head.appendChild(appwriteScript);
 
+// Apply local/system theme immediately to prevent flash
+applySystemThemeFallback();
+
 let client, account, databases;
 let currentUser = null;
 
@@ -29,6 +32,8 @@ function initApp() {
 
     // Check existing session
     checkSession();
+    // Load global theme
+    loadGlobalTheme();
 }
 
 // ─── Auth Functions ───
@@ -45,11 +50,13 @@ async function checkSession() {
 }
 
 function handleGoogleLogin() {
-    const currentUrl = window.location.href.split('#')[0]; // Remove hash
+    // Redirect cleanly without hash/query to ensure Appwrite callback works
+    const currentUrl = window.location.origin + window.location.pathname; 
+    const { OAuthProvider } = Appwrite;
     account.createOAuth2Session(
-        'google',
-        currentUrl + '#access',  // success redirect
-        currentUrl + '#access'   // failure redirect
+        OAuthProvider ? OAuthProvider.Google : 'google',
+        currentUrl,  // success redirect
+        currentUrl   // failure redirect
     );
 }
 
@@ -257,6 +264,145 @@ function generateApiKey() {
     return key;
 }
 
+// ─── Theme Engine ───
+
+function applySystemThemeFallback() {
+    const local = localStorage.getItem('portal_theme_config');
+    if (local) {
+        applyTheme(JSON.parse(local));
+    } else {
+        applyTheme({ mode: 'system', primary: '#16A34A' });
+    }
+}
+
+async function loadGlobalTheme() {
+    try {
+        const { Query } = Appwrite;
+        const response = await databases.listDocuments(
+            CONFIG.APPWRITE_DATABASE_ID,
+            CONFIG.APPWRITE_COLLECTION_ID,
+            [Query.equal('userId', 'global_theme')]
+        );
+        if (response.total > 0) {
+            const config = JSON.parse(response.documents[0].usecase);
+            localStorage.setItem('portal_theme_config', JSON.stringify(config));
+            applyTheme(config);
+            updateAdminThemeUI(config);
+        }
+    } catch (e) {
+        console.warn('Could not load global theme from Appwrite, using fallback.', e);
+    }
+}
+
+function applyTheme(config) {
+    let activeMode = config.mode;
+    if (activeMode === 'system') {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        activeMode = prefersDark ? 'dark' : 'light';
+    }
+
+    document.documentElement.setAttribute('data-theme', activeMode);
+    
+    if (config.primary) {
+        document.documentElement.style.setProperty('--primary', config.primary);
+        // Simple hex to rgba for light variant approximation
+        const r = parseInt(config.primary.slice(1, 3), 16);
+        const g = parseInt(config.primary.slice(3, 5), 16);
+        const b = parseInt(config.primary.slice(5, 7), 16);
+        document.documentElement.style.setProperty('--primary-muted', `rgba(${r}, ${g}, ${b}, 0.15)`);
+    }
+}
+
+function updateAdminThemeUI(config) {
+    const modeEl = document.getElementById('theme-mode');
+    const primaryEl = document.getElementById('theme-primary');
+    const hexEl = document.getElementById('theme-primary-hex');
+    
+    if (modeEl && primaryEl && hexEl) {
+        modeEl.value = config.mode || 'system';
+        primaryEl.value = config.primary || '#16A34A';
+        hexEl.textContent = primaryEl.value.toUpperCase();
+    }
+}
+
+function previewTheme() {
+    const mode = document.getElementById('theme-mode').value;
+    const primary = document.getElementById('theme-primary').value;
+    document.getElementById('theme-primary-hex').textContent = primary.toUpperCase();
+    applyTheme({ mode, primary });
+}
+
+async function saveThemeGlobal() {
+    const mode = document.getElementById('theme-mode').value;
+    const primary = document.getElementById('theme-primary').value;
+    const config = { mode, primary };
+
+    try {
+        const { Query, ID } = Appwrite;
+        const response = await databases.listDocuments(
+            CONFIG.APPWRITE_DATABASE_ID,
+            CONFIG.APPWRITE_COLLECTION_ID,
+            [Query.equal('userId', 'global_theme')]
+        );
+
+        const data = {
+            userId: 'global_theme',
+            email: 'admin@theme.local',
+            status: 'theme',
+            usecase: JSON.stringify(config),
+            apiKey: null
+        };
+
+        if (response.total > 0) {
+            await databases.updateDocument(
+                CONFIG.APPWRITE_DATABASE_ID,
+                CONFIG.APPWRITE_COLLECTION_ID,
+                response.documents[0].$id,
+                data
+            );
+        } else {
+            await databases.createDocument(
+                CONFIG.APPWRITE_DATABASE_ID,
+                CONFIG.APPWRITE_COLLECTION_ID,
+                ID.unique(),
+                data
+            );
+        }
+
+        localStorage.setItem('portal_theme_config', JSON.stringify(config));
+        alert('Global theme saved successfully!');
+    } catch (e) {
+        console.error('Failed to save theme globally', e);
+        alert('Failed to save theme globally: ' + e.message);
+    }
+}
+
+function resetTheme() {
+    const defaultConfig = { mode: 'system', primary: '#16A34A' };
+    updateAdminThemeUI(defaultConfig);
+    applyTheme(defaultConfig);
+}
+
+// ─── Admin Tabs ───
+function showAdminTab(tab) {
+    document.getElementById('tab-btn-requests').classList.toggle('active', tab === 'requests');
+    document.getElementById('tab-btn-theme').classList.toggle('active', tab === 'theme');
+    
+    document.getElementById('admin-requests').classList.toggle('hidden', tab !== 'requests');
+    document.getElementById('admin-theme').classList.toggle('hidden', tab !== 'theme');
+}
+
+// Listen for system theme changes
+if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        const local = localStorage.getItem('portal_theme_config');
+        const config = local ? JSON.parse(local) : { mode: 'system', primary: '#16A34A' };
+        if (config.mode === 'system') {
+            applyTheme(config);
+        }
+    });
+}
+
 // ─── UI Helpers ───
 
 function showState(state) {
@@ -276,8 +422,13 @@ function escapeHtml(text) {
 
 function switchTab(lang) {
     // Update tab styles
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    event.target.classList.add('active');
+    document.querySelectorAll('.tab').forEach(t => {
+        if (t.textContent.toLowerCase() === lang.toLowerCase() || (lang === 'javascript' && t.textContent === 'JavaScript') || (lang === 'curl' && t.textContent === 'cURL') || (lang === 'python' && t.textContent === 'Python')) {
+            t.classList.add('active');
+        } else {
+            t.classList.remove('active');
+        }
+    });
 
     // Show/hide code blocks
     ['python', 'javascript', 'curl'].forEach(l => {

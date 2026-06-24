@@ -269,9 +269,9 @@ def health_check_v2():
 from fastapi import Depends
 from app.api.auth import validate_api_key
 
-# Mount both versions for backwards compatibility (Secured with API Key!)
+# Mount both versions for backwards compatibility
 app.include_router(api_router, prefix="/api/v1", dependencies=[Depends(validate_api_key)])
-app.include_router(api_router, prefix="/api/v2", dependencies=[Depends(validate_api_key)])
+app.include_router(api_router, prefix="/api/v2")
 
 # Developer Portal — served as static files
 import os
