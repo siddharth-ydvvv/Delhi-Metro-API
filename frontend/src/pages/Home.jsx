@@ -2,6 +2,7 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Map, Train, Bell, Package, Zap, Lock, TerminalSquare, Server, ArrowRight, Code, Activity, BookOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import AnimatedMap from '../components/AnimatedMap';
 
 const Home = () => {
     const { user, login } = useAuth();
@@ -64,44 +65,62 @@ const Home = () => {
                         </div>
                     </div>
                     
-                    {/* Live Animation / Interactive Preview */}
-                    <div className="mt-20 relative max-w-4xl mx-auto">
-                        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10 bottom-0 h-full pointer-events-none" />
-                        <div className="glass-panel p-2 rounded-3xl border border-border/50 shadow-2xl relative overflow-hidden">
-                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
-                            <div className="bg-[#0f172a] dark:bg-[#09090b] rounded-[20px] p-6 text-left border border-white/5">
-                                <div className="flex items-center gap-2 mb-4">
-                                    <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-                                    <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-                                    <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
-                                    <span className="ml-2 text-white/30 text-xs font-mono">bash ~ /delhi-metro</span>
-                                </div>
-                                <div className="font-mono text-sm space-y-2">
-                                    <div className="flex items-center gap-3">
-                                        <span className="text-green-400">➜</span>
-                                        <span className="text-blue-300">curl</span>
-                                        <span className="text-white">api.metro.net/v2/route?from=DWSE&to=HUCC</span>
+                    </div>
+                    
+                    {/* Live Animation & Terminal Preview */}
+                    <div className="mt-20 grid lg:grid-cols-2 gap-8 items-center text-left relative max-w-6xl mx-auto">
+                        <div className="order-2 lg:order-1 relative group w-full h-full flex flex-col justify-center">
+                            <div className="absolute inset-0 bg-primary/20 blur-3xl -z-10 rounded-full mix-blend-screen opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                            <AnimatedMap />
+                        </div>
+                        <div className="order-1 lg:order-2 relative w-full h-full flex flex-col justify-center">
+                            <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10 bottom-0 pointer-events-none" />
+                            <div className="glass-panel p-2 rounded-3xl border border-border/50 shadow-2xl relative overflow-hidden h-full max-h-[400px]">
+                                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
+                                <div className="bg-[#0f172a] dark:bg-[#09090b] rounded-[20px] p-6 text-left border border-white/5 h-full flex flex-col overflow-y-auto custom-scrollbar">
+                                    <div className="flex items-center gap-2 mb-6">
+                                        <div className="w-3 h-3 rounded-full bg-red-500/80 hover:bg-red-500 transition-colors cursor-pointer"></div>
+                                        <div className="w-3 h-3 rounded-full bg-yellow-500/80 hover:bg-yellow-500 transition-colors cursor-pointer"></div>
+                                        <div className="w-3 h-3 rounded-full bg-green-500/80 hover:bg-green-500 transition-colors cursor-pointer"></div>
+                                        <span className="ml-3 text-white/40 text-xs font-mono font-medium tracking-wide">bash ~ /delhi-metro</span>
                                     </div>
-                                    <div className="pl-6 animate-pulse text-white/50">Calculating optimal route...</div>
-                                    <div className="pl-6 text-emerald-400">✓ Route found (32 mins, 1 interchange)</div>
-                                    <div className="pl-6 text-white/70">
-                                        <pre className="mt-2 text-xs opacity-80">
+                                    <div className="font-mono text-sm space-y-4 flex-1">
+                                        <div className="flex items-start gap-3">
+                                            <span className="text-green-400 mt-0.5">➜</span>
+                                            <div className="flex-1 break-all">
+                                                <span className="text-blue-300 font-bold">curl</span>
+                                                <span className="text-white/90"> api.metro.net/v2/route?from=DWSE&to=HUCC</span>
+                                            </div>
+                                        </div>
+                                        <div className="pl-6 animate-pulse text-white/50 flex items-center gap-2">
+                                            <div className="w-1.5 h-1.5 bg-white/50 rounded-full"></div>
+                                            Calculating optimal route...
+                                        </div>
+                                        <div className="pl-6 text-emerald-400 font-medium">✓ Route found (32 mins, 1 interchange)</div>
+                                        <div className="pl-6 text-white/70">
+                                            <pre className="mt-2 text-xs opacity-90 bg-black/30 p-4 rounded-xl border border-white/5">
 {`{
   "status": 200,
   "data": {
     "fare": 40,
     "time": 32,
     "stations": 12,
-    "path": ["Dwarka Sector 21", ..., "Hauz Khas"]
+    "path": [
+      "Dwarka Sector 21", 
+      "...", 
+      "Rajiv Chowk", 
+      "...", 
+      "Hauz Khas"
+    ]
   }
 }`}
-                                        </pre>
+                                            </pre>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
             </section>
 
             {/* Features Section */}
