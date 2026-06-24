@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { NotificationProvider } from './context/NotificationContext';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
@@ -23,25 +24,27 @@ const App = () => {
         <AuthProvider>
             <ThemeProvider>
                 <BrowserRouter>
-                    <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
-                        <Navbar />
-                        <main>
-                            <Routes>
-                                <Route path="/" element={<Home />} />
-                                <Route path="/docs" element={<Docs />} />
-                                <Route path="/dashboard" element={
-                                    <ProtectedRoute>
-                                        <Dashboard />
-                                    </ProtectedRoute>
-                                } />
-                                <Route path="/admin" element={
-                                    <ProtectedRoute requireAdmin={true}>
-                                        <AdminPanel />
-                                    </ProtectedRoute>
-                                } />
-                            </Routes>
-                        </main>
-                    </div>
+                    <NotificationProvider>
+                        <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
+                            <Navbar />
+                            <main>
+                                <Routes>
+                                    <Route path="/" element={<Home />} />
+                                    <Route path="/docs" element={<Docs />} />
+                                    <Route path="/dashboard" element={
+                                        <ProtectedRoute>
+                                            <Dashboard />
+                                        </ProtectedRoute>
+                                    } />
+                                    <Route path="/admin" element={
+                                        <ProtectedRoute requireAdmin={true}>
+                                            <AdminPanel />
+                                        </ProtectedRoute>
+                                    } />
+                                </Routes>
+                            </main>
+                        </div>
+                    </NotificationProvider>
                 </BrowserRouter>
             </ThemeProvider>
         </AuthProvider>

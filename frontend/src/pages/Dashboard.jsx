@@ -3,8 +3,9 @@ import { useAuth } from '../context/AuthContext';
 import { databases } from '../context/ThemeContext';
 import { CONFIG } from '../config';
 import { ID, Query, Client, Avatars } from 'appwrite';
-import { Key, Copy, Check, Clock, XCircle, User as UserIcon, Shield, Mail, BookOpen } from 'lucide-react';
+import { Key, Copy, Check, Clock, XCircle, User as UserIcon, Shield, Mail, BookOpen, History, ChevronLeft, ChevronRight, Activity } from 'lucide-react';
 import AlertModal from '../components/AlertModal';
+import { useNotifications } from '../context/NotificationContext';
 
 const client = new Client()
     .setEndpoint(CONFIG.APPWRITE_ENDPOINT)
@@ -20,6 +21,15 @@ const Dashboard = () => {
     const [copied, setCopied] = useState(false);
     const [activeTab, setActiveTab] = useState('profile');
     const [modalConfig, setModalConfig] = useState({ isOpen: false, title: '', message: '', type: 'info' });
+    const { sendNotification } = useNotifications();
+
+    // New state for limits and history
+    const [history, setHistory] = useState([]);
+    const [historyPage, setHistoryPage] = useState(1);
+    const historyPerPage = 4;
+    const [rateLimit, setRateLimit] = useState(4);
+    const [decreaseReason, setDecreaseReason] = useState('');
+    const [weekUsage, setWeekUsage] = useState(0);
 
     useEffect(() => {
         if (user) {
@@ -29,19 +39,59 @@ const Dashboard = () => {
 
     const checkKeyStatus = async () => {
         try {
+            let globalLimit = 4;
+            try {
+                const globRes = await databases.listDocuments(
+                    CONFIG.APPWRITE_DATABASE_ID,
+                    CONFIG.APPWRITE_COLLECTION_ID,
+                    [Query.equal('status', 'global_config'), Query.limit(1)]
+                );
+                if (globRes.total > 0) {
+                    const data = JSON.parse(globRes.documents[0].usecase);
+                    if (data.defaultLimit) globalLimit = data.defaultLimit;
+                }
+            } catch(e) {}
+
+            let finalLimit = globalLimit;
+            let currentReason = '';
+            try {
+                const profileRes = await databases.listDocuments(
+                    CONFIG.APPWRITE_DATABASE_ID,
+                    CONFIG.APPWRITE_COLLECTION_ID,
+                    [Query.equal('status', 'profile'), Query.equal('userId', user.$id), Query.limit(1)]
+                );
+                if (profileRes.total > 0) {
+                    const data = JSON.parse(profileRes.documents[0].usecase);
+                    if (typeof data.limit === 'number') finalLimit = data.limit;
+                    if (data.decreaseReason) currentReason = data.decreaseReason;
+                }
+            } catch(e) {}
+
+            setRateLimit(finalLimit);
+            setDecreaseReason(currentReason);
+
             const response = await databases.listDocuments(
                 CONFIG.APPWRITE_DATABASE_ID,
                 CONFIG.APPWRITE_COLLECTION_ID,
-                [Query.equal('userId', user.$id), Query.limit(1)]
+                [Query.equal('userId', user.$id), Query.orderDesc('$createdAt'), Query.limit(50)]
             );
 
-            if (response.total > 0) {
-                const doc = response.documents[0];
+            const filteredHistory = response.documents.filter(d => ['pending', 'approved', 'rejected'].includes(d.status));
+            setHistory(filteredHistory);
+
+            if (filteredHistory.length > 0) {
+                const doc = filteredHistory[0];
                 setApiKeyData(doc);
                 setStatus(doc.status);
             } else {
                 setStatus('request');
             }
+
+            const oneWeekAgo = new Date();
+            oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+            const usedThisWeek = filteredHistory.filter(d => new Date(d.$createdAt) >= oneWeekAgo).length;
+            setWeekUsage(usedThisWeek);
+
         } catch (error) {
             console.error(error);
             setStatus('request');
@@ -51,6 +101,9 @@ const Dashboard = () => {
     const submitRequest = async () => {
         if (!usecase.trim()) {
             return setModalConfig({ isOpen: true, title: 'Input Required', message: 'Please describe your use case to request access.', type: 'error' });
+        }
+        if (weekUsage >= rateLimit) {
+            return setModalConfig({ isOpen: true, title: 'Rate Limit Exceeded', message: `You have reached your limit of ${rateLimit} requests per week. ${decreaseReason ? 'Reason: ' + decreaseReason : ''}`, type: 'error' });
         }
         setSaving(true);
         try {
@@ -85,6 +138,7 @@ const Dashboard = () => {
                 }
             );
             setStatus('pending');
+            sendNotification('admin', 'admin@system', 'New API Key Request', `A new request from ${user.email} is pending approval.`, 'info');
         } catch (error) {
             setModalConfig({ isOpen: true, title: 'Error', message: 'Failed to submit request: ' + error.message, type: 'error' });
         } finally {
@@ -144,6 +198,12 @@ const Dashboard = () => {
                             className={`px-6 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center gap-2 ${activeTab === 'api_docs' ? 'bg-card text-primary shadow-sm ring-1 ring-border/50' : 'text-foreground/70 hover:text-foreground hover:bg-card/50'}`}
                         >
                             <BookOpen className="w-4 h-4" /> Code Snippets
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('history')}
+                            className={`px-6 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-card text-primary shadow-sm ring-1 ring-border/50' : 'text-foreground/70 hover:text-foreground hover:bg-card/50'}`}
+                        >
+                            <History className="w-4 h-4" /> History
                         </button>
                     </>
                 )}
@@ -382,6 +442,74 @@ response = requests.get(url, headers=headers, params=params)
                         >
                             Go to Admin Panel
                         </a>
+                    </div>
+                )}
+
+                {activeTab === 'history' && (
+                    <div className="glass-panel p-8 rounded-2xl h-fit hover-lift max-w-4xl mx-auto">
+                        <div className="flex items-center gap-3 mb-8 pb-4 border-b border-border/40">
+                            <History className="text-primary w-6 h-6" />
+                            <h2 className="text-xl font-bold">API Request History</h2>
+                            <div className="ml-auto text-sm text-foreground/60 flex items-center gap-2">
+                                <Activity className="w-4 h-4" /> Weekly Usage: <span className="font-bold text-foreground">{weekUsage} / {rateLimit}</span>
+                            </div>
+                        </div>
+
+                        {history.length === 0 ? (
+                            <div className="text-center py-12 text-foreground/50">
+                                <History className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                                <p>You have no API key request history.</p>
+                            </div>
+                        ) : (
+                            <div className="space-y-4">
+                                {history.slice((historyPage - 1) * historyPerPage, historyPage * historyPerPage).map(req => {
+                                    const date = new Date(req.$createdAt).toLocaleDateString();
+                                    const time = new Date(req.$createdAt).toLocaleTimeString();
+                                    
+                                    let usecaseText = req.usecase;
+                                    try {
+                                        const parsed = JSON.parse(req.usecase);
+                                        if (parsed.text) usecaseText = parsed.text;
+                                    } catch(e) {}
+
+                                    return (
+                                        <div key={req.$id} className="bg-card border border-border/50 rounded-xl p-4 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+                                            <div>
+                                                <div className="font-bold text-foreground flex items-center gap-2">
+                                                    Request Date: <span className="font-normal text-foreground/80">{date} {time}</span>
+                                                </div>
+                                                <div className="text-sm text-foreground/60 mt-1 line-clamp-1">{usecaseText}</div>
+                                            </div>
+                                            <div className="flex items-center gap-4 w-full sm:w-auto shrink-0">
+                                                <div className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${req.status === 'approved' ? 'bg-green-500/10 text-green-500 border border-green-500/20' : req.status === 'rejected' ? 'bg-red-500/10 text-red-500 border border-red-500/20' : 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20'}`}>
+                                                    {req.status}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+
+                                {history.length > historyPerPage && (
+                                    <div className="flex justify-between items-center mt-6 pt-4 border-t border-border/40">
+                                        <button 
+                                            disabled={historyPage === 1}
+                                            onClick={() => setHistoryPage(p => p - 1)}
+                                            className="p-2 rounded-lg bg-muted text-foreground/70 hover:bg-muted/80 disabled:opacity-50 transition-colors flex items-center gap-1 text-sm font-medium"
+                                        >
+                                            <ChevronLeft className="w-4 h-4" /> Prev
+                                        </button>
+                                        <span className="text-sm font-medium text-foreground/60">Page {historyPage} of {Math.ceil(history.length / historyPerPage)}</span>
+                                        <button 
+                                            disabled={historyPage >= Math.ceil(history.length / historyPerPage)}
+                                            onClick={() => setHistoryPage(p => p + 1)}
+                                            className="p-2 rounded-lg bg-muted text-foreground/70 hover:bg-muted/80 disabled:opacity-50 transition-colors flex items-center gap-1 text-sm font-medium"
+                                        >
+                                            Next <ChevronRight className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        )}
                     </div>
                 )}
             </div>

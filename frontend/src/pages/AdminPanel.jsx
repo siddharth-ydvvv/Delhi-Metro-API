@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { databases, useTheme } from '../context/ThemeContext';
 import { CONFIG } from '../config';
 import { ID, Query } from 'appwrite';
-import { Shield, Users, Palette } from 'lucide-react';
+import { Shield, Users, Palette, Settings, Bell, ZapOff } from 'lucide-react';
 import ActionModal from '../components/ActionModal';
+import { useNotifications } from '../context/NotificationContext';
 
 const AdminPanel = () => {
     const [requests, setRequests] = useState([]);
@@ -13,6 +14,10 @@ const AdminPanel = () => {
 
     const [formConfig, setFormConfig] = useState(globalConfig);
     const [modalConfig, setModalConfig] = useState({ isOpen: false, reqData: null, type: '' });
+    const { sendNotification } = useNotifications();
+
+    const [allUsers, setAllUsers] = useState([]);
+    const [globalLimit, setGlobalLimit] = useState(4);
 
     useEffect(() => {
         fetchRequests();
@@ -24,14 +29,46 @@ const AdminPanel = () => {
 
     const fetchRequests = async () => {
         try {
+            // Fetch pending requests
             const response = await databases.listDocuments(
                 CONFIG.APPWRITE_DATABASE_ID,
                 CONFIG.APPWRITE_COLLECTION_ID,
                 [Query.equal('status', 'pending'), Query.orderDesc('$createdAt')]
             );
             setRequests(response.documents);
+
+            // Fetch all users from all documents
+            const allDocs = await databases.listDocuments(
+                CONFIG.APPWRITE_DATABASE_ID,
+                CONFIG.APPWRITE_COLLECTION_ID,
+                [Query.limit(100)]
+            );
+
+            let gLimit = 4;
+            const usersMap = new Map();
+            allDocs.documents.forEach(doc => {
+                if (doc.status === 'global_config') {
+                    try {
+                        const d = JSON.parse(doc.usecase);
+                        if (d.defaultLimit) gLimit = d.defaultLimit;
+                    } catch(e) {}
+                } else if (doc.userId && doc.userId !== 'global_theme' && doc.userId !== 'global_config') {
+                    if (!usersMap.has(doc.userId)) {
+                        usersMap.set(doc.userId, { userId: doc.userId, email: doc.email, limit: null, decreaseReason: '' });
+                    }
+                    if (doc.status === 'profile') {
+                        try {
+                            const d = JSON.parse(doc.usecase);
+                            usersMap.set(doc.userId, { ...usersMap.get(doc.userId), limit: d.limit, decreaseReason: d.decreaseReason });
+                        } catch(e) {}
+                    }
+                }
+            });
+            setGlobalLimit(gLimit);
+            setAllUsers(Array.from(usersMap.values()));
+
         } catch (e) {
-            console.error('Failed to load requests', e);
+            console.error('Failed to load admin data', e);
         } finally {
             setLoading(false);
         }
@@ -55,7 +92,7 @@ const AdminPanel = () => {
 
     const handleActionSubmit = async (msg) => {
         const { reqData, type } = modalConfig;
-        const action = type;
+        const action = type; // 'approved', 'rejected', or 'decrease_limit'
         const req = reqData;
         setModalConfig({ ...modalConfig, isOpen: false });
 
@@ -71,6 +108,39 @@ const AdminPanel = () => {
 
             parsedUsecase.message = msg;
 
+            if (action === 'decrease_limit') {
+                // We are updating a user profile
+                let profileDocId = ID.unique();
+                try {
+                    const existingProfile = await databases.listDocuments(
+                        CONFIG.APPWRITE_DATABASE_ID,
+                        CONFIG.APPWRITE_COLLECTION_ID,
+                        [Query.equal('status', 'profile'), Query.equal('userId', req.userId), Query.limit(1)]
+                    );
+                    if (existingProfile.total > 0) profileDocId = existingProfile.documents[0].$id;
+                } catch(e) {}
+
+                const newLimit = req.newLimit;
+                const profileData = {
+                    userId: req.userId,
+                    email: req.email,
+                    status: 'profile',
+                    usecase: JSON.stringify({ limit: newLimit, decreaseReason: msg }),
+                    apiKey: null
+                };
+
+                if (profileDocId === ID.unique()) {
+                    await databases.createDocument(CONFIG.APPWRITE_DATABASE_ID, CONFIG.APPWRITE_COLLECTION_ID, ID.unique(), profileData);
+                } else {
+                    await databases.updateDocument(CONFIG.APPWRITE_DATABASE_ID, CONFIG.APPWRITE_COLLECTION_ID, profileDocId, profileData);
+                }
+
+                setAllUsers(allUsers.map(u => u.userId === req.userId ? { ...u, limit: newLimit, decreaseReason: msg } : u));
+                sendNotification(req.userId, req.email, 'API Limit Decreased', `Your weekly API limit has been decreased to ${newLimit}. Reason: ${msg}`, 'error');
+                return;
+            }
+
+            // Normal API Request Actions (approve/reject)
             const data = { 
                 status: action,
                 usecase: JSON.stringify(parsedUsecase)
@@ -86,8 +156,41 @@ const AdminPanel = () => {
                 data
             );
             setRequests(requests.filter(r => r.$id !== req.$id));
+
+            // Send notification
+            if (action === 'approved') {
+                sendNotification(req.userId, req.email, 'API Key Approved', msg || 'Your API key request has been approved!', 'success');
+            } else if (action === 'rejected') {
+                sendNotification(req.userId, req.email, 'API Key Rejected', msg || 'Your API key request was rejected.', 'error');
+            }
+            
         } catch (e) {
-            alert('Failed to update request');
+            alert('Failed to process action: ' + e.message);
+        }
+    };
+
+    const handleSaveGlobalLimit = async () => {
+        try {
+            let docId = ID.unique();
+            const res = await databases.listDocuments(CONFIG.APPWRITE_DATABASE_ID, CONFIG.APPWRITE_COLLECTION_ID, [Query.equal('status', 'global_config'), Query.limit(1)]);
+            if (res.total > 0) docId = res.documents[0].$id;
+
+            const data = {
+                userId: 'global_config',
+                email: 'admin@system',
+                status: 'global_config',
+                usecase: JSON.stringify({ defaultLimit: globalLimit }),
+                apiKey: null
+            };
+
+            if (res.total > 0) {
+                await databases.updateDocument(CONFIG.APPWRITE_DATABASE_ID, CONFIG.APPWRITE_COLLECTION_ID, docId, data);
+            } else {
+                await databases.createDocument(CONFIG.APPWRITE_DATABASE_ID, CONFIG.APPWRITE_COLLECTION_ID, docId, data);
+            }
+            alert('Global limit updated successfully');
+        } catch(e) {
+            alert('Failed to update limit');
         }
     };
 
@@ -154,6 +257,12 @@ const AdminPanel = () => {
                     {requests.length > 0 && <span className="bg-primary/20 text-primary text-xs px-2 py-0.5 rounded-full">{requests.length}</span>}
                 </button>
                 <button 
+                    onClick={() => setActiveTab('users')}
+                    className={`pb-3 px-2 font-medium flex items-center gap-2 border-b-2 transition-colors ${activeTab === 'users' ? 'border-primary text-primary' : 'border-transparent text-foreground/60 hover:text-foreground'}`}
+                >
+                    <Settings className="w-4 h-4" /> Users & Limits
+                </button>
+                <button 
                     onClick={() => setActiveTab('theme')}
                     className={`pb-3 px-2 font-medium flex items-center gap-2 border-b-2 transition-colors ${activeTab === 'theme' ? 'border-primary text-primary' : 'border-transparent text-foreground/60 hover:text-foreground'}`}
                 >
@@ -200,6 +309,52 @@ const AdminPanel = () => {
                             );
                         })
                     )}
+                </div>
+            )}
+
+            {activeTab === 'users' && (
+                <div className="space-y-6">
+                    <div className="glass p-6 rounded-xl flex items-center justify-between">
+                        <div>
+                            <h3 className="font-bold text-lg mb-1">Global Rate Limit</h3>
+                            <p className="text-sm text-foreground/60">Default number of API keys a user can request per week.</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <input 
+                                type="number" 
+                                value={globalLimit} 
+                                onChange={e => setGlobalLimit(parseInt(e.target.value) || 0)} 
+                                className="w-20 bg-background border border-border rounded-lg px-3 py-2 outline-none font-bold text-center"
+                            />
+                            <button onClick={handleSaveGlobalLimit} className="bg-primary text-white font-bold px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">Save</button>
+                        </div>
+                    </div>
+
+                    <h3 className="font-bold text-lg mt-8 mb-4 border-b border-border pb-2">User Profiles ({allUsers.length})</h3>
+                    <div className="space-y-4">
+                        {allUsers.map(u => (
+                            <div key={u.userId} className="glass p-6 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                                <div className="flex-1">
+                                    <h4 className="font-semibold text-lg">{u.email}</h4>
+                                    <p className="text-sm text-foreground/50">User ID: {u.userId}</p>
+                                    <div className="mt-2 text-sm">
+                                        <span className="font-bold">Current Limit:</span> {u.limit !== null ? u.limit : `Global Default (${globalLimit})`}
+                                    </div>
+                                    {u.decreaseReason && (
+                                        <p className="text-sm text-red-500 mt-1 bg-red-500/10 px-2 py-1 rounded-md inline-block">Reason: {u.decreaseReason}</p>
+                                    )}
+                                </div>
+                                <div className="flex gap-2">
+                                    <button 
+                                        onClick={() => handleActionOpen({ ...u, newLimit: 1, usecase: JSON.stringify({text: 'Irregular usage pattern'}) }, 'decrease_limit')} 
+                                        className="px-4 py-2 text-sm font-medium text-yellow-500 border border-yellow-500/50 hover:bg-yellow-500/10 rounded-md transition-colors flex items-center gap-1"
+                                    >
+                                        <ZapOff className="w-4 h-4" /> Decrease Limit
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             )}
 

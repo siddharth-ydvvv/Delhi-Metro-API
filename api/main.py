@@ -205,8 +205,11 @@ async def generate_admin_message(req: GenerateMessageRequest):
     
     if req.action == "approve":
         prompt = f"Write a very short, polite 1-2 sentence welcome message granting API access to a developer named {req.name}. Their use case is: '{req.usecase}'. Do not include greetings like 'Dear', just a direct welcoming statement acknowledging their use case."
-    else:
+    elif req.action == "reject":
         prompt = f"Write a very short, polite 1-2 sentence rejection message for an API key request from a developer named {req.name}. Their use case was: '{req.usecase}'. Explain politely that we cannot grant access for this use case at this time."
+    else:
+        # decrease_limit
+        prompt = f"Write a very short, polite 1-2 sentence explanation to developer {req.name} that their API request limit has been decreased because of irregular activity or exceeding fair use limits based on their usecase: '{req.usecase}'."
         
     try:
         response = model.generate_content(prompt)
