@@ -96,23 +96,70 @@ async function handleLogout() {
 
 // ─── Post-Login Logic ───
 
+// --- User Settings ---
+function populateUserSettings() {
+    const nameInput = document.getElementById('user-name-input');
+    const emailInput = document.getElementById('user-email-input');
+    if (nameInput) nameInput.value = currentUser.name || '';
+    if (emailInput) emailInput.value = currentUser.email || '';
+}
+
+async function updateUserName() {
+    const newName = document.getElementById('user-name-input').value.trim();
+    try {
+        await account.updateName(newName);
+        alert('Name updated successfully!');
+        currentUser = await account.get(); // refresh user
+        onLoginSuccess(); // refresh UI
+    } catch (e) {
+        alert('Failed to update name: ' + e.message);
+    }
+}
+
+
 async function onLoginSuccess() {
-    // Update nav
-    document.getElementById('btn-login').classList.add('hidden');
+    const isIndex = window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/portal/');
+    const isDashboard = window.location.pathname.endsWith('dashboard.html');
+    const isAdminPage = window.location.pathname.endsWith('admin.html');
 
-    // Show user bar
-    const userBar = document.getElementById('user-bar');
-    userBar.classList.remove('hidden');
-    document.getElementById('user-email').textContent = currentUser.email || 'Logged in';
-
-    // Check if admin
-    if (currentUser.email === CONFIG.ADMIN_EMAIL) {
-        document.getElementById('admin-section').classList.remove('hidden');
-        loadAdminRequests();
+    // If on index.html, redirect to dashboard.html
+    if (isIndex) {
+        window.location.href = 'dashboard.html';
+        return;
     }
 
-    // Check API key status
-    await checkApiKeyStatus();
+    // Check if admin using labels
+    const isAdmin = currentUser.labels && currentUser.labels.includes('admin');
+
+    if (isAdminPage) {
+        if (!isAdmin) {
+            document.getElementById('admin-section').style.display = 'none';
+            document.getElementById('admin-denied').style.display = 'block';
+            return;
+        } else {
+            document.getElementById('admin-section').style.display = 'block';
+            if (typeof loadAdminRequests === 'function') loadAdminRequests();
+        }
+    }
+
+    // Update UI elements
+    const userBar = document.getElementById('user-bar');
+    if (userBar) userBar.classList.remove('hidden');
+    
+    const userEmailEl = document.getElementById('user-email');
+    if (userEmailEl) userEmailEl.textContent = currentUser.name || currentUser.email || 'Logged in';
+    
+    const btnLogin = document.getElementById('btn-login');
+    if (btnLogin) btnLogin.classList.add('hidden');
+    
+    const linkAdmin = document.getElementById('link-admin');
+    if (linkAdmin && isAdmin) linkAdmin.classList.remove('hidden');
+
+    // If on dashboard, load specifics
+    if (isDashboard) {
+        await checkApiKeyStatus();
+        populateUserSettings();
+    }
 }
 
 async function checkApiKeyStatus() {
@@ -287,17 +334,120 @@ function generateApiKey() {
 
 // ─── Theme Engine ───
 
+
+let globalThemeConfig = { mode: 'system', primary: '#16A34A', radius: '20px' };
+
 function applySystemThemeFallback() {
-    const local = localStorage.getItem('portal_theme_config');
-    if (local) {
-        applyTheme(JSON.parse(local));
-    } else {
-        applyTheme({ mode: 'system', primary: '#16A34A' });
+    const userLocal = localStorage.getItem('portal_user_mode');
+    const globalLocal = localStorage.getItem('portal_theme_config');
+    
+    if (globalLocal) {
+        globalThemeConfig = JSON.parse(globalLocal);
     }
+    
+    const finalConfig = { ...globalThemeConfig };
+    if (userLocal) {
+        finalConfig.mode = userLocal;
+    }
+    applyTheme(finalConfig);
+}
+
+function setUserTheme(mode) {
+    if (mode === 'system') {
+        localStorage.removeItem('portal_user_mode');
+    } else {
+        localStorage.setItem('portal_user_mode', mode);
+    }
+    applySystemThemeFallback();
+}
+
+function setPrimaryColor(hex) {
+    document.getElementById('theme-primary').value = hex;
+    previewTheme();
 }
 
 async function loadGlobalTheme() {
     try {
+        const { Query } = Appwrite;
+        const response = await databases.listDocuments(
+            CONFIG.APPWRITE_DATABASE_ID,
+            CONFIG.APPWRITE_COLLECTION_ID,
+            [Query.equal('userId', 'global_theme')]
+        );
+        if (response.total > 0) {
+            const config = JSON.parse(response.documents[0].usecase);
+            localStorage.setItem('portal_theme_config', JSON.stringify(config));
+            globalThemeConfig = config;
+            applySystemThemeFallback();
+            updateAdminThemeUI(config);
+        }
+    } catch (e) {
+        console.warn('Could not load global theme from Appwrite, using fallback.', e);
+    }
+}
+
+function applyTheme(config) {
+    let activeMode = config.mode || 'system';
+    if (activeMode === 'system') {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        activeMode = prefersDark ? 'dark' : 'light';
+    }
+
+    document.documentElement.setAttribute('data-theme', activeMode);
+
+    if (config.primary) {
+        document.documentElement.style.setProperty('--primary', config.primary);
+        const r = parseInt(config.primary.slice(1, 3), 16);
+        const g = parseInt(config.primary.slice(3, 5), 16);
+        const b = parseInt(config.primary.slice(5, 7), 16);
+        document.documentElement.style.setProperty('--primary-muted', 
+gba(, , , 0.15));
+    }
+    
+    if (config.radius) {
+        document.documentElement.style.setProperty('--radius', config.radius);
+        document.documentElement.style.setProperty('--radius-sm', (parseInt(config.radius)*0.6) + 'px');
+        document.documentElement.style.setProperty('--radius-lg', (parseInt(config.radius)*1.4) + 'px');
+    }
+    
+    // Update theme toggles to match state
+    const toggles = document.querySelectorAll('.theme-select');
+    toggles.forEach(t => t.value = localStorage.getItem('portal_user_mode') || 'system');
+}
+
+function updateAdminThemeUI(config) {
+    const modeEl = document.getElementById('theme-mode');
+    const primaryEl = document.getElementById('theme-primary');
+    const hexEl = document.getElementById('theme-primary-hex');
+    const radiusEl = document.getElementById('theme-radius');
+
+    if (modeEl && primaryEl && hexEl) {
+        modeEl.value = config.mode || 'system';
+        primaryEl.value = config.primary || '#16A34A';
+        hexEl.textContent = primaryEl.value.toUpperCase();
+    }
+    if (radiusEl && config.radius) {
+        radiusEl.value = config.radius;
+    }
+}
+
+function previewTheme() {
+    const mode = document.getElementById('theme-mode') ? document.getElementById('theme-mode').value : 'system';
+    const primary = document.getElementById('theme-primary') ? document.getElementById('theme-primary').value : '#16A34A';
+    const radius = document.getElementById('theme-radius') ? document.getElementById('theme-radius').value : '20px';
+    
+    if (document.getElementById('theme-primary-hex')) {
+        document.getElementById('theme-primary-hex').textContent = primary.toUpperCase();
+    }
+    applyTheme({ mode, primary, radius });
+}
+
+async function saveThemeGlobal() {
+    const mode = document.getElementById('theme-mode').value;
+    const primary = document.getElementById('theme-primary').value;
+    const radius = document.getElementById('theme-radius').value;
+    const config = { mode, primary, radius };
+try {
         const { Query } = Appwrite;
         const response = await databases.listDocuments(
             CONFIG.APPWRITE_DATABASE_ID,

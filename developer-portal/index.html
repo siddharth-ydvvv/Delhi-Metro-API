@@ -18,7 +18,7 @@
     <!-- Navigation -->
     <nav class="navbar" id="navbar">
         <div class="nav-content">
-            <a href="#" class="nav-brand">
+            <a href="index.html" class="nav-brand">
                 <span class="brand-icon">🚇</span>
                 <span class="brand-text">Metro Routes</span>
                 <span class="brand-badge">API</span>
@@ -26,9 +26,13 @@
             <div class="nav-links">
                 <a href="#features" class="nav-link">Features</a>
                 <a href="#docs" class="nav-link">Docs</a>
-                <a href="#access" class="nav-link">Get Access</a>
             </div>
             <div class="nav-actions" id="nav-auth">
+                <select id="user-theme-toggle" class="theme-select" onchange="setUserTheme(this.value)" style="margin-right: 15px; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 10px; cursor: pointer;">
+                    <option value="system">🖥️ System</option>
+                    <option value="light">☀️ Light</option>
+                    <option value="dark">🌙 Dark</option>
+                </select>
                 <button class="btn btn-ghost" id="btn-login" onclick="handleGoogleLogin()">Sign in with Google</button>
             </div>
         </div>
