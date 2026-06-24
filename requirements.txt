@@ -3,4 +3,5 @@ pydantic
 pydantic-settings
 httpx
 uvicorn
-appwritegoogle-generativeai
+appwrite
+google-generativeai
