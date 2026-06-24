@@ -5,6 +5,7 @@ import { ID, Query } from 'appwrite';
 import { Shield, Users, Palette, Settings, Bell, ZapOff, Zap, Key, Search } from 'lucide-react';
 import ActionModal from '../components/ActionModal';
 import AlertModal from '../components/AlertModal';
+import UserDetailModal from '../components/UserDetailModal';
 import { useNotifications } from '../context/NotificationContext';
 
 const AdminPanel = () => {
@@ -16,6 +17,7 @@ const AdminPanel = () => {
     const [formConfig, setFormConfig] = useState(globalConfig);
     const [modalConfig, setModalConfig] = useState({ isOpen: false, reqData: null, type: '' });
     const [alertConfig, setAlertConfig] = useState({ isOpen: false, title: '', message: '', type: 'info' });
+    const [detailModalConfig, setDetailModalConfig] = useState({ isOpen: false, user: null, history: [] });
     const { sendNotification } = useNotifications();
 
     const [allUsers, setAllUsers] = useState([]);
@@ -97,6 +99,29 @@ const AdminPanel = () => {
             type: action,
             reqData: { ...req, usecase: parsedUsecase.text, name: parsedUsecase.name }
         });
+    };
+
+    const handleViewDetails = async (u) => {
+        try {
+            const response = await databases.listDocuments(
+                CONFIG.APPWRITE_DATABASE_ID,
+                CONFIG.APPWRITE_COLLECTION_ID,
+                [
+                    Query.equal('userId', u.userId),
+                    Query.orderDesc('$createdAt')
+                ]
+            );
+            
+            const history = response.documents.filter(d => ['pending', 'approved', 'rejected'].includes(d.status));
+            
+            setDetailModalConfig({
+                isOpen: true,
+                user: u,
+                history: history
+            });
+        } catch (e) {
+            setAlertConfig({ isOpen: true, title: 'Error', message: 'Failed to load user history: ' + e.message, type: 'error' });
+        }
     };
 
     const handleActionSubmit = async (msg, customLimit) => {
@@ -392,6 +417,13 @@ const AdminPanel = () => {
                                 </div>
                                 <div className="flex flex-wrap gap-2 sm:justify-end">
                                     <button 
+                                        onClick={() => handleViewDetails(u)} 
+                                        className="px-3 py-1.5 text-xs font-medium text-foreground bg-muted hover:bg-muted/80 rounded-md transition-colors flex items-center gap-1.5"
+                                        title="View User Details"
+                                    >
+                                        <Users className="w-3.5 h-3.5" /> Details
+                                    </button>
+                                    <button 
                                         onClick={() => handleActionOpen({ ...u, newLimit: (u.limit ?? globalLimit) - 1, usecase: JSON.stringify({text: 'Irregular usage pattern'}) }, 'decrease_limit')} 
                                         className="px-3 py-1.5 text-xs font-medium text-yellow-500 bg-yellow-500/10 hover:bg-yellow-500/20 rounded-md transition-colors flex items-center gap-1.5"
                                         title="Decrease Limit"
@@ -506,6 +538,13 @@ const AdminPanel = () => {
                 message={alertConfig.message}
                 type={alertConfig.type}
                 onClose={() => setAlertConfig({ ...alertConfig, isOpen: false })}
+            />
+
+            <UserDetailModal 
+                isOpen={detailModalConfig.isOpen}
+                onClose={() => setDetailModalConfig({ ...detailModalConfig, isOpen: false })}
+                user={detailModalConfig.user}
+                history={detailModalConfig.history}
             />
         </div>
     );
