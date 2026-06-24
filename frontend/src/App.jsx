@@ -8,6 +8,7 @@ import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import AdminPanel from './pages/AdminPanel';
 import Docs from './pages/Docs';
+import Explorer from './pages/Explorer';
 
 const ProtectedRoute = ({ children, requireAdmin = false }) => {
     const { user, isAdmin, loading } = useAuth();
@@ -30,6 +31,7 @@ const App = () => {
                             <main>
                                 <Routes>
                                     <Route path="/" element={<Home />} />
+                                    <Route path="/explorer" element={<Explorer />} />
                                     <Route path="/docs" element={<Docs />} />
                                     <Route path="/dashboard" element={
                                         <ProtectedRoute>
