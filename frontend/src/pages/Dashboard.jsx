@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { databases } from '../context/ThemeContext';
 import { CONFIG } from '../config';
 import { ID, Query, Client, Avatars } from 'appwrite';
-import { Key, Copy, Check, Clock, XCircle, User as UserIcon, Shield, Mail } from 'lucide-react';
+import { Key, Copy, Check, Clock, XCircle, User as UserIcon, Shield, Mail, BookOpen } from 'lucide-react';
 
 const client = new Client()
     .setEndpoint(CONFIG.APPWRITE_ENDPOINT)
@@ -102,6 +102,12 @@ const Dashboard = () => {
                     className={`px-6 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center gap-2 ${activeTab === 'api_keys' ? 'bg-card text-primary shadow-sm ring-1 ring-border/50' : 'text-foreground/70 hover:text-foreground hover:bg-card/50'}`}
                 >
                     <Key className="w-4 h-4" /> API Access
+                </button>
+                <button
+                    onClick={() => setActiveTab('api_docs')}
+                    className={`px-6 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center gap-2 ${activeTab === 'api_docs' ? 'bg-card text-primary shadow-sm ring-1 ring-border/50' : 'text-foreground/70 hover:text-foreground hover:bg-card/50'}`}
+                >
+                    <BookOpen className="w-4 h-4" /> Code Snippets
                 </button>
             </div>
 
@@ -227,6 +233,78 @@ const Dashboard = () => {
                                     </div>
                                     <p className="text-xs text-foreground/50 mt-2">Keep this key secret. Do not expose it in client-side code.</p>
                                 </div>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {activeTab === 'api_docs' && (
+                    <div className="glass-panel p-8 rounded-2xl h-fit hover-lift w-full">
+                        <div className="flex items-center gap-3 mb-8 pb-4 border-b border-border/40">
+                            <BookOpen className="text-primary w-6 h-6" />
+                            <h2 className="text-xl font-bold">API Integration Guide</h2>
+                        </div>
+
+                        {status === 'approved' ? (
+                            <div className="space-y-8">
+                                <p className="text-foreground/80 leading-relaxed">
+                                    Below are personalized code snippets using your active API key. You can safely copy and paste these directly into your project.
+                                </p>
+                                
+                                <div className="space-y-4">
+                                    <h3 className="font-bold text-lg">cURL Request</h3>
+                                    <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30">
+                                        <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
+<span className="text-[#c586c0]">curl</span> -X GET <span className="text-[#ce9178]">"https://delhi-metro-api.onrender.com/api/v2/route?from=DWSE&to=HUCC"</span> \
+  -H <span className="text-[#ce9178]">"x-api-key: {apiKeyData?.apiKey}"</span>
+                                        </pre>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-4">
+                                    <h3 className="font-bold text-lg">Python (Requests)</h3>
+                                    <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30">
+                                        <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
+<span className="text-[#c586c0]">import</span> requests
+
+url = <span className="text-[#ce9178]">"https://delhi-metro-api.onrender.com/api/v2/route"</span>
+headers = <span className="text-[#dcdcaa]">{"{"}</span>
+    <span className="text-[#ce9178]">"x-api-key"</span>: <span className="text-[#ce9178]">"{apiKeyData?.apiKey}"</span>
+<span className="text-[#dcdcaa]">{"}"}</span>
+params = <span className="text-[#dcdcaa]">{"{"}</span>
+    <span className="text-[#ce9178]">"from"</span>: <span className="text-[#ce9178]">"DWSE"</span>,
+    <span className="text-[#ce9178]">"to"</span>: <span className="text-[#ce9178]">"HUCC"</span>
+<span className="text-[#dcdcaa]">{"}"}</span>
+
+response = requests.get(url, headers=headers, params=params)
+<span className="text-[#569cd6]">print</span>(response.json())
+                                        </pre>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-4">
+                                    <h3 className="font-bold text-lg">Node.js (Fetch)</h3>
+                                    <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30">
+                                        <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
+<span className="text-[#569cd6]">const</span> url = <span className="text-[#ce9178]">"https://delhi-metro-api.onrender.com/api/v2/route?from=DWSE&to=HUCC"</span>;
+
+<span className="text-[#569cd6]">const</span> response = <span className="text-[#c586c0]">await</span> <span className="text-[#dcdcaa]">fetch</span>(url, <span className="text-[#dcdcaa]">{"{"}</span>
+    <span className="text-[#9cdcfe]">headers</span>: <span className="text-[#dcdcaa]">{"{"}</span>
+        <span className="text-[#ce9178]">"x-api-key"</span>: <span className="text-[#ce9178]">"{apiKeyData?.apiKey}"</span>
+    <span className="text-[#dcdcaa]">{"}"}</span>
+<span className="text-[#dcdcaa]">{"}"}</span>);
+
+<span className="text-[#569cd6]">const</span> data = <span className="text-[#c586c0]">await</span> response.<span className="text-[#dcdcaa]">json</span>();
+<span className="text-[#4fc1ff]">console</span>.<span className="text-[#dcdcaa]">log</span>(data);
+                                        </pre>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="text-center py-10 bg-background/40 rounded-xl border border-border/50">
+                                <Shield className="w-14 h-14 text-foreground/30 mx-auto mb-4" />
+                                <h3 className="font-bold text-xl mb-2">API Key Required</h3>
+                                <p className="text-sm text-foreground/70 max-w-sm mx-auto">You need an approved API key to view the integration snippets. Head over to the API Access tab to request one!</p>
                             </div>
                         )}
                     </div>

@@ -6,6 +6,7 @@ import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import AdminPanel from './pages/AdminPanel';
+import Docs from './pages/Docs';
 
 const ProtectedRoute = ({ children, requireAdmin = false }) => {
     const { user, isAdmin, loading } = useAuth();
@@ -27,6 +28,7 @@ const App = () => {
                         <main>
                             <Routes>
                                 <Route path="/" element={<Home />} />
+                                <Route path="/docs" element={<Docs />} />
                                 <Route path="/dashboard" element={
                                     <ProtectedRoute>
                                         <Dashboard />

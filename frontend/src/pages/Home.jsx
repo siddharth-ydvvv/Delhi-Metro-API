@@ -1,6 +1,7 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Map, Train, Bell, Package, Zap, Lock, TerminalSquare, Server, ArrowRight } from 'lucide-react';
+import { Map, Train, Bell, Package, Zap, Lock, TerminalSquare, Server, ArrowRight, Code, Activity, BookOpen } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Home = () => {
     const { user, login } = useAuth();
@@ -38,14 +39,14 @@ const Home = () => {
                                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                             </button>
                         ) : (
-                            <a href="/dashboard" className="bg-primary hover:bg-primary/90 text-white font-bold py-4 px-10 rounded-2xl shadow-xl shadow-primary/25 transition-all hover:-translate-y-1 active:scale-95 w-full sm:w-auto flex items-center justify-center gap-3 text-lg group">
+                            <Link to="/dashboard" className="bg-primary hover:bg-primary/90 text-white font-bold py-4 px-10 rounded-2xl shadow-xl shadow-primary/25 transition-all hover:-translate-y-1 active:scale-95 w-full sm:w-auto flex items-center justify-center gap-3 text-lg group">
                                 <TerminalSquare className="w-5 h-5" /> Go to Dashboard
                                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                            </a>
+                            </Link>
                         )}
-                        <a href="https://delhi-metro-api.onrender.com/docs" target="_blank" rel="noreferrer" className="glass-panel hover:bg-muted/50 font-bold py-4 px-10 rounded-2xl transition-all w-full sm:w-auto flex items-center justify-center gap-3 text-lg hover-lift ring-1 ring-border/50 text-foreground/80">
-                            <Server className="w-5 h-5" /> View Documentation
-                        </a>
+                        <Link to="/docs" className="glass-panel hover:bg-muted/50 font-bold py-4 px-10 rounded-2xl transition-all w-full sm:w-auto flex items-center justify-center gap-3 text-lg hover-lift ring-1 ring-border/50 text-foreground/80">
+                            <BookOpen className="w-5 h-5" /> View Documentation
+                        </Link>
                     </div>
                     
                     <div className="mt-32 grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-4 pt-12 border-t border-border/30 max-w-3xl mx-auto">
@@ -60,6 +61,45 @@ const Home = () => {
                         <div className="flex flex-col items-center justify-center">
                             <div className="text-4xl md:text-5xl font-black text-primary tracking-tight drop-shadow-sm">&lt; 100ms</div>
                             <div className="text-sm font-bold text-foreground/50 mt-2 uppercase tracking-widest">Avg Response</div>
+                        </div>
+                    </div>
+                    </div>
+                    
+                    {/* Live Animation / Interactive Preview */}
+                    <div className="mt-20 relative max-w-4xl mx-auto">
+                        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10 bottom-0 h-full pointer-events-none" />
+                        <div className="glass-panel p-2 rounded-3xl border border-border/50 shadow-2xl relative overflow-hidden">
+                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
+                            <div className="bg-[#0f172a] dark:bg-[#09090b] rounded-[20px] p-6 text-left border border-white/5">
+                                <div className="flex items-center gap-2 mb-4">
+                                    <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
+                                    <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                                    <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
+                                    <span className="ml-2 text-white/30 text-xs font-mono">bash ~ /delhi-metro</span>
+                                </div>
+                                <div className="font-mono text-sm space-y-2">
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-green-400">➜</span>
+                                        <span className="text-blue-300">curl</span>
+                                        <span className="text-white">api.metro.net/v2/route?from=DWSE&to=HUCC</span>
+                                    </div>
+                                    <div className="pl-6 animate-pulse text-white/50">Calculating optimal route...</div>
+                                    <div className="pl-6 text-emerald-400">✓ Route found (32 mins, 1 interchange)</div>
+                                    <div className="pl-6 text-white/70">
+                                        <pre className="mt-2 text-xs opacity-80">
+{`{
+  "status": 200,
+  "data": {
+    "fare": 40,
+    "time": 32,
+    "stations": 12,
+    "path": ["Dwarka Sector 21", ..., "Hauz Khas"]
+  }
+}`}
+                                        </pre>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

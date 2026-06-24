@@ -16,6 +16,19 @@ export const ThemeProvider = ({ children }) => {
 
     useEffect(() => {
         loadGlobalTheme();
+
+        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        const handleThemeChange = (e) => {
+            const userMode = localStorage.getItem('portal_user_mode');
+            if (userMode === 'system' || !userMode) {
+                const newMode = e.matches ? 'dark' : 'light';
+                setThemeMode(newMode);
+                document.documentElement.setAttribute('data-theme', newMode);
+            }
+        };
+
+        mediaQuery.addEventListener('change', handleThemeChange);
+        return () => mediaQuery.removeEventListener('change', handleThemeChange);
     }, []);
 
     const loadGlobalTheme = async () => {
@@ -64,10 +77,24 @@ export const ThemeProvider = ({ children }) => {
     };
 
     const toggleTheme = () => {
-        const newMode = themeMode === 'dark' ? 'light' : 'dark';
-        setThemeMode(newMode);
+        let newMode;
+        const currentStored = localStorage.getItem('portal_user_mode');
+        
+        // Cycle: light -> dark -> system -> light
+        if (currentStored === 'light') newMode = 'dark';
+        else if (currentStored === 'dark') newMode = 'system';
+        else newMode = 'light'; // default to light from system
+
         localStorage.setItem('portal_user_mode', newMode);
-        document.documentElement.setAttribute('data-theme', newMode);
+        
+        if (newMode === 'system') {
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            setThemeMode(prefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+        } else {
+            setThemeMode(newMode);
+            document.documentElement.setAttribute('data-theme', newMode);
+        }
     };
 
     return (
