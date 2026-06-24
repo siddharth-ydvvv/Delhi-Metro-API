@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -18,8 +18,19 @@ const Navbar = () => {
     const { themeMode, toggleTheme } = useTheme();
     const { notifications, unreadCount, markAsRead } = useNotifications();
     const location = useLocation();
-    const [showNotifications, setShowNotifications] = React.useState(false);
-    const [selectedNotification, setSelectedNotification] = React.useState(null);
+    const [showNotifications, setShowNotifications] = useState(false);
+    const [selectedNotification, setSelectedNotification] = useState(null);
+    const notificationRef = useRef(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (notificationRef.current && !notificationRef.current.contains(event.target)) {
+                setShowNotifications(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
     const avatarUrl = user?.name ? avatars.getInitials(user.name, 100, 100).toString() : '';
 
@@ -53,7 +64,7 @@ const Navbar = () => {
                         
                         {user ? (
                             <div className="flex items-center gap-3">
-                                <div className="relative">
+                                <div className="relative" ref={notificationRef}>
                                     <button 
                                         onClick={() => setShowNotifications(!showNotifications)}
                                         className="relative inline-flex items-center justify-center rounded-xl bg-background/50 hover:bg-muted text-foreground transition-all p-2 ring-1 ring-border/50 shadow-sm"
