@@ -3,8 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import { databases } from '../context/ThemeContext';
 import { CONFIG } from '../config';
 import { ID, Query, Client, Avatars } from 'appwrite';
-import { Key, Copy, Check, Clock, XCircle, User as UserIcon, Shield, Mail, BookOpen, History, ChevronLeft, ChevronRight, Activity } from 'lucide-react';
 import AlertModal from '../components/AlertModal';
+import UsernameModal from '../components/UsernameModal';
 import { useNotifications } from '../context/NotificationContext';
 
 const client = new Client()
@@ -22,6 +22,10 @@ const Dashboard = () => {
     const [activeTab, setActiveTab] = useState('profile');
     const [modalConfig, setModalConfig] = useState({ isOpen: false, title: '', message: '', type: 'info' });
     const { sendNotification } = useNotifications();
+    
+    // Username states
+    const [username, setUsername] = useState(null);
+    const [showUsernameModal, setShowUsernameModal] = useState(false);
 
     // New state for limits and history
     const [history, setHistory] = useState([]);
@@ -54,6 +58,7 @@ const Dashboard = () => {
 
             let finalLimit = globalLimit;
             let currentReason = '';
+            let currentUsername = null;
             try {
                 const profileRes = await databases.listDocuments(
                     CONFIG.APPWRITE_DATABASE_ID,
@@ -64,8 +69,14 @@ const Dashboard = () => {
                     const data = JSON.parse(profileRes.documents[0].usecase);
                     if (typeof data.limit === 'number') finalLimit = data.limit;
                     if (data.decreaseReason) currentReason = data.decreaseReason;
+                    if (profileRes.documents[0].apiKey) currentUsername = profileRes.documents[0].apiKey;
                 }
             } catch(e) {}
+
+            setUsername(currentUsername);
+            if (!currentUsername) {
+                setShowUsernameModal(true);
+            }
 
             setRateLimit(finalLimit);
             setDecreaseReason(currentReason);
@@ -251,6 +262,18 @@ const Dashboard = () => {
                                     />
                                     <p className="text-xs text-foreground/50 mt-2 ml-1">Name is synced with your Google account.</p>
                                 </div>
+                                
+                                {username && (
+                                    <div>
+                                        <label className="block text-sm font-semibold mb-2 text-foreground/80 flex items-center gap-2">
+                                            <span className="text-primary font-bold">@</span> Developer Handle
+                                        </label>
+                                        <div className="flex gap-2 items-center bg-muted/50 border border-border/60 rounded-xl px-4 py-3 opacity-90">
+                                            <span className="font-mono text-sm font-bold text-primary">@{username}</span>
+                                        </div>
+                                    </div>
+                                )}
+
                                 <div>
                                     <label className="block text-sm font-semibold mb-2 text-foreground/80 flex items-center gap-2">
                                         <Mail className="w-4 h-4" /> Email Address
@@ -531,6 +554,15 @@ response = requests.get(url, headers=headers, params=params)
                 message={modalConfig.message}
                 type={modalConfig.type}
                 onClose={() => setModalConfig({ ...modalConfig, isOpen: false })}
+            />
+
+            <UsernameModal 
+                isOpen={showUsernameModal} 
+                user={user} 
+                onSave={(newUsername) => {
+                    setUsername(newUsername);
+                    setShowUsernameModal(false);
+                }} 
             />
         </div>
     );
