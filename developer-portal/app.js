@@ -8,7 +8,7 @@
 // ─── Appwrite SDK Setup ───
 // Load Appwrite SDK from CDN
 const appwriteScript = document.createElement('script');
-appwriteScript.src = 'https://cdn.jsdelivr.net/npm/appwrite@16.0.2/dist/appwrite.min.js';
+appwriteScript.src = 'https://cdn.jsdelivr.net/npm/appwrite@16.0.2/dist/iife/sdk.js';
 appwriteScript.onload = () => {
     initApp();
 };
@@ -50,8 +50,12 @@ async function checkSession() {
 }
 
 function handleGoogleLogin() {
+    if (typeof Appwrite === 'undefined' || !account) {
+        alert('The Appwrite SDK is still loading or failed to load. Please check your network and try again.');
+        return;
+    }
     // Redirect cleanly without hash/query to ensure Appwrite callback works
-    const currentUrl = window.location.origin + window.location.pathname; 
+    const currentUrl = window.location.origin + window.location.pathname;
     const { OAuthProvider } = Appwrite;
     account.createOAuth2Session(
         OAuthProvider ? OAuthProvider.Google : 'google',
@@ -302,7 +306,7 @@ function applyTheme(config) {
     }
 
     document.documentElement.setAttribute('data-theme', activeMode);
-    
+
     if (config.primary) {
         document.documentElement.style.setProperty('--primary', config.primary);
         // Simple hex to rgba for light variant approximation
@@ -317,7 +321,7 @@ function updateAdminThemeUI(config) {
     const modeEl = document.getElementById('theme-mode');
     const primaryEl = document.getElementById('theme-primary');
     const hexEl = document.getElementById('theme-primary-hex');
-    
+
     if (modeEl && primaryEl && hexEl) {
         modeEl.value = config.mode || 'system';
         primaryEl.value = config.primary || '#16A34A';
@@ -387,7 +391,7 @@ function resetTheme() {
 function showAdminTab(tab) {
     document.getElementById('tab-btn-requests').classList.toggle('active', tab === 'requests');
     document.getElementById('tab-btn-theme').classList.toggle('active', tab === 'theme');
-    
+
     document.getElementById('admin-requests').classList.toggle('hidden', tab !== 'requests');
     document.getElementById('admin-theme').classList.toggle('hidden', tab !== 'theme');
 }

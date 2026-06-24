@@ -35,7 +35,9 @@
 }
 
 /* ─── Reset & Base ─── */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -275,8 +277,15 @@ a {
 }
 
 @keyframes float {
-    0%, 100% { transform: translate(0, 0); }
-    50% { transform: translate(30px, -30px); }
+
+    0%,
+    100% {
+        transform: translate(0, 0);
+    }
+
+    50% {
+        transform: translate(30px, -30px);
+    }
 }
 
 .hero-content {
@@ -362,6 +371,7 @@ a {
         opacity: 0;
         transform: translateY(20px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -491,10 +501,21 @@ a {
     font-family: inherit;
 }
 
-.comment { color: #6B7280; }
-.keyword { color: #C084FC; }
-.string { color: #BEFF6C; }
-.func { color: #60A5FA; }
+.comment {
+    color: #6B7280;
+}
+
+.keyword {
+    color: #C084FC;
+}
+
+.string {
+    color: #BEFF6C;
+}
+
+.func {
+    color: #60A5FA;
+}
 
 .docs-link {
     text-align: center;
