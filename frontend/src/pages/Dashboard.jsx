@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { databases } from '../context/ThemeContext';
 import { CONFIG } from '../config';
 import { ID, Query, Client, Avatars } from 'appwrite';
-import { Key, Copy, Check, Clock, XCircle, User as UserIcon, Shield, Mail, BookOpen, History, ChevronLeft, ChevronRight, Activity } from 'lucide-react';
+import { Key, Copy, Check, Clock, XCircle, User as UserIcon, Shield, Mail, BookOpen, History, ChevronLeft, ChevronRight, Activity, AlertTriangle } from 'lucide-react';
 import AlertModal from '../components/AlertModal';
 import UsernameModal from '../components/UsernameModal';
 import { useNotifications } from '../context/NotificationContext';
@@ -400,25 +400,53 @@ const Dashboard = () => {
                         </div>
 
                         {status === 'approved' ? (
-                            <div className="space-y-8">
-                                <p className="text-foreground/80 leading-relaxed">
-                                    Below are personalized code snippets using your active API key. You can safely copy and paste these directly into your project.
-                                </p>
-                                
-                                <div className="space-y-4">
-                                    <h3 className="font-bold text-lg">cURL Request</h3>
-                                    <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30">
-                                        <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
-<span className="text-[#c586c0]">curl</span> -X GET <span className="text-[#ce9178]">"https://metro-routes-api.onrender.com/api/v2/route?from=DWSE&to=HUCC"</span> \
-  -H <span className="text-[#ce9178]">"x-api-key: {apiKeyData?.apiKey}"</span>
-                                        </pre>
+                            <div className="space-y-10">
+                                <div>
+                                    <h3 className="font-bold text-xl mb-3 text-foreground border-b border-border/50 pb-2">Overview</h3>
+                                    <p className="text-foreground/80 leading-relaxed mb-4">
+                                        Welcome to the Delhi Metro API! This RESTful API allows you to integrate real-time metro routing, station information, and fare calculations directly into your application. 
+                                        Below is a comprehensive guide to help you get started quickly.
+                                    </p>
+                                    
+                                    <div className="bg-muted/30 border border-border/50 rounded-xl p-5 mb-4">
+                                        <h4 className="font-bold text-sm text-foreground/70 uppercase tracking-wider mb-2">Base URL</h4>
+                                        <code className="text-primary font-mono text-sm bg-primary/10 px-3 py-1.5 rounded-lg">https://metro-routes-api.onrender.com/api/v2</code>
+                                    </div>
+                                    
+                                    <div className="bg-muted/30 border border-border/50 rounded-xl p-5">
+                                        <h4 className="font-bold text-sm text-foreground/70 uppercase tracking-wider mb-2">Authentication</h4>
+                                        <p className="text-sm text-foreground/80 mb-3">All API requests require your unique API key to be passed in the headers.</p>
+                                        <div className="bg-[#1e1e1e] rounded-lg p-3 overflow-x-auto">
+                                            <pre className="text-[#d4d4d4] font-mono text-sm">x-api-key: {apiKeyData?.apiKey}</pre>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div className="space-y-4">
-                                    <h3 className="font-bold text-lg">Python (Requests)</h3>
-                                    <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30">
-                                        <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
+                                <div>
+                                    <h3 className="font-bold text-xl mb-4 text-foreground border-b border-border/50 pb-2">Code Snippets</h3>
+                                    <p className="text-foreground/70 text-sm mb-4">Personalized examples using your active key to get you started immediately.</p>
+                                    
+                                    <div className="space-y-5">
+                                        <div>
+                                            <div className="flex items-center gap-2 mb-2">
+                                                <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                                                <h4 className="font-bold text-sm">cURL</h4>
+                                            </div>
+                                            <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30 custom-scrollbar">
+                                                <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
+<span className="text-[#c586c0]">curl</span> -X GET <span className="text-[#ce9178]">"https://metro-routes-api.onrender.com/api/v2/route?from=DWSE&to=HUCC"</span> \
+  -H <span className="text-[#ce9178]">"x-api-key: {apiKeyData?.apiKey}"</span>
+                                                </pre>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div className="flex items-center gap-2 mb-2">
+                                                <div className="w-2 h-2 rounded-full bg-yellow-500"></div>
+                                                <h4 className="font-bold text-sm">Python (Requests)</h4>
+                                            </div>
+                                            <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30 custom-scrollbar">
+                                                <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
 <span className="text-[#c586c0]">import</span> requests
 
 url = <span className="text-[#ce9178]">"https://metro-routes-api.onrender.com/api/v2/route"</span>
@@ -432,14 +460,17 @@ params = <span className="text-[#dcdcaa]">{"{"}</span>
 
 response = requests.get(url, headers=headers, params=params)
 <span className="text-[#569cd6]">print</span>(response.json())
-                                        </pre>
-                                    </div>
-                                </div>
+                                                </pre>
+                                            </div>
+                                        </div>
 
-                                <div className="space-y-4">
-                                    <h3 className="font-bold text-lg">Node.js (Fetch)</h3>
-                                    <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30">
-                                        <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
+                                        <div>
+                                            <div className="flex items-center gap-2 mb-2">
+                                                <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                                                <h4 className="font-bold text-sm">Node.js (Fetch)</h4>
+                                            </div>
+                                            <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30 custom-scrollbar">
+                                                <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
 <span className="text-[#569cd6]">const</span> url = <span className="text-[#ce9178]">"https://metro-routes-api.onrender.com/api/v2/route?from=DWSE&to=HUCC"</span>;
 
 <span className="text-[#569cd6]">const</span> response = <span className="text-[#c586c0]">await</span> <span className="text-[#dcdcaa]">fetch</span>(url, <span className="text-[#dcdcaa]">{"{"}</span>
@@ -450,7 +481,69 @@ response = requests.get(url, headers=headers, params=params)
 
 <span className="text-[#569cd6]">const</span> data = <span className="text-[#c586c0]">await</span> response.<span className="text-[#dcdcaa]">json</span>();
 <span className="text-[#4fc1ff]">console</span>.<span className="text-[#dcdcaa]">log</span>(data);
-                                        </pre>
+                                                </pre>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h3 className="font-bold text-xl mb-4 text-foreground border-b border-border/50 pb-2">Endpoints</h3>
+                                    
+                                    <div className="space-y-4">
+                                        <div className="bg-background border border-border/60 rounded-xl overflow-hidden shadow-sm hover-lift">
+                                            <div className="p-4 border-b border-border/40 bg-muted/20 flex items-center justify-between">
+                                                <div className="flex items-center gap-3">
+                                                    <span className="bg-blue-500/10 text-blue-600 font-bold px-2 py-1 rounded text-xs">GET</span>
+                                                    <code className="font-mono text-sm font-bold">/route</code>
+                                                </div>
+                                            </div>
+                                            <div className="p-4">
+                                                <p className="text-sm text-foreground/80 mb-3">Calculates the optimal route between two stations including interchanges and travel time.</p>
+                                                <div className="text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-wider">Query Parameters</div>
+                                                <ul className="text-sm space-y-1 text-foreground/80 list-disc list-inside ml-2">
+                                                    <li><code className="text-primary">from</code> (required): Source station code (e.g. DWSE)</li>
+                                                    <li><code className="text-primary">to</code> (required): Destination station code (e.g. HUCC)</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-background border border-border/60 rounded-xl overflow-hidden shadow-sm hover-lift">
+                                            <div className="p-4 border-b border-border/40 bg-muted/20 flex items-center justify-between">
+                                                <div className="flex items-center gap-3">
+                                                    <span className="bg-blue-500/10 text-blue-600 font-bold px-2 py-1 rounded text-xs">GET</span>
+                                                    <code className="font-mono text-sm font-bold">/stations</code>
+                                                </div>
+                                            </div>
+                                            <div className="p-4">
+                                                <p className="text-sm text-foreground/80 mb-3">Returns a list of all active metro stations, their codes, and line associations.</p>
+                                                <div className="text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-wider">Query Parameters</div>
+                                                <ul className="text-sm space-y-1 text-foreground/80 list-disc list-inside ml-2">
+                                                    <li><code className="text-primary">line</code> (optional): Filter stations by color line (e.g. yellow, blue)</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h3 className="font-bold text-xl mb-4 text-foreground border-b border-border/50 pb-2">Rate Limits & Errors</h3>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div className="bg-muted/30 rounded-xl p-5 border border-border/50">
+                                            <h4 className="font-bold mb-2 flex items-center gap-2"><Activity className="w-4 h-4 text-primary" /> Rate Limiting</h4>
+                                            <p className="text-sm text-foreground/80 leading-relaxed">
+                                                Your API calls are subject to rate limiting. Default limits are 100 requests per minute per IP. 
+                                                If you exceed this, you will receive a <code className="bg-background border px-1 py-0.5 rounded text-xs">429 Too Many Requests</code> response.
+                                            </p>
+                                        </div>
+                                        <div className="bg-red-500/5 rounded-xl p-5 border border-red-500/20">
+                                            <h4 className="font-bold mb-2 flex items-center gap-2 text-red-600"><AlertTriangle className="w-4 h-4" /> Common Errors</h4>
+                                            <ul className="text-sm space-y-2 text-foreground/80">
+                                                <li><code className="font-bold text-red-500">401</code> - Missing or invalid API key</li>
+                                                <li><code className="font-bold text-red-500">400</code> - Missing required parameters</li>
+                                                <li><code className="font-bold text-red-500">404</code> - Station code not found</li>
+                                            </ul>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
