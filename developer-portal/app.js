@@ -39,6 +39,21 @@ function initApp() {
 // ─── Auth Functions ───
 
 async function checkSession() {
+    // Check if returning from OAuth2 redirect with token
+    const urlParams = new URLSearchParams(window.location.search);
+    const userId = urlParams.get('userId');
+    const secret = urlParams.get('secret');
+
+    if (userId && secret) {
+        try {
+            await account.createSession(userId, secret);
+            // Clear URL params
+            window.history.replaceState({}, document.title, window.location.pathname);
+        } catch (e) {
+            console.error('Failed to exchange OAuth token', e);
+        }
+    }
+
     try {
         currentUser = await account.get();
         onLoginSuccess();
@@ -57,7 +72,9 @@ function handleGoogleLogin() {
     // Redirect cleanly without hash/query to ensure Appwrite callback works
     const currentUrl = window.location.origin + window.location.pathname;
     const { OAuthProvider } = Appwrite;
-    account.createOAuth2Session(
+    
+    // Use createOAuth2Token instead of Session to avoid 3rd-party cookie blocking issues
+    account.createOAuth2Token(
         OAuthProvider ? OAuthProvider.Google : 'google',
         currentUrl,  // success redirect
         currentUrl   // failure redirect
