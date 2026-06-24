@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { databases } from '../context/ThemeContext';
 import { CONFIG } from '../config';
 import { ID, Query, Client, Avatars } from 'appwrite';
+import { Key, Copy, Check, Clock, XCircle, User as UserIcon, Shield, Mail, BookOpen, History, ChevronLeft, ChevronRight, Activity } from 'lucide-react';
 import AlertModal from '../components/AlertModal';
 import UsernameModal from '../components/UsernameModal';
 import { useNotifications } from '../context/NotificationContext';
