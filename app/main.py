@@ -253,11 +253,11 @@ async def custom_scalar_ui_html():
     """)
 
 # This is the route UptimeRobot will ping!
-@app.get("/api/v1", operation_id="health_check_v1")
+@app.api_route("/api/v1", methods=["GET", "HEAD"], operation_id="health_check_v1")
 def health_check_v1():
     return {"status": "healthy", "message": "Metro Route API v1 is Live 24/7!"}
 
-@app.get("/api/v2", operation_id="health_check_v2")
+@app.api_route("/api/v2", methods=["GET", "HEAD"], operation_id="health_check_v2")
 def health_check_v2():
     return {"status": "healthy", "message": "Metro Route API v2 is Live 24/7!"}
 
@@ -278,7 +278,7 @@ if os.path.isdir(frontend_dir):
     app.mount("/assets", StaticFiles(directory=os.path.join(frontend_dir, "assets")), name="frontend-assets")
     
     # Catch-all route to serve React SPA
-    @app.get("/{full_path:path}", include_in_schema=False)
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     async def serve_react_app(full_path: str):
         if full_path.startswith("api/") or full_path.startswith("docs") or full_path.startswith("openapi"):
             return JSONResponse(status_code=404, content={"detail": "Not Found"})
