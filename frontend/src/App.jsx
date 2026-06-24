@@ -1,0 +1,49 @@
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import Navbar from './components/Navbar';
+import Home from './pages/Home';
+import Dashboard from './pages/Dashboard';
+import AdminPanel from './pages/AdminPanel';
+
+const ProtectedRoute = ({ children, requireAdmin = false }) => {
+    const { user, isAdmin, loading } = useAuth();
+    
+    if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+    if (!user) return <Navigate to="/" />;
+    if (requireAdmin && !isAdmin) return <Navigate to="/dashboard" />;
+    
+    return children;
+};
+
+const App = () => {
+    return (
+        <AuthProvider>
+            <ThemeProvider>
+                <BrowserRouter>
+                    <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
+                        <Navbar />
+                        <main>
+                            <Routes>
+                                <Route path="/" element={<Home />} />
+                                <Route path="/dashboard" element={
+                                    <ProtectedRoute>
+                                        <Dashboard />
+                                    </ProtectedRoute>
+                                } />
+                                <Route path="/admin" element={
+                                    <ProtectedRoute requireAdmin={true}>
+                                        <AdminPanel />
+                                    </ProtectedRoute>
+                                } />
+                            </Routes>
+                        </main>
+                    </div>
+                </BrowserRouter>
+            </ThemeProvider>
+        </AuthProvider>
+    );
+};
+
+export default App;

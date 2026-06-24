@@ -1,0 +1,25 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  darkMode: ['class', '[data-theme="dark"]'],
+  theme: {
+    extend: {
+      colors: {
+        background: "var(--background)",
+        foreground: "var(--foreground)",
+        primary: "var(--primary)",
+        "primary-muted": "var(--primary-muted)",
+        card: "var(--card)",
+        border: "var(--border)",
+        muted: "var(--muted)",
+      },
+      borderRadius: {
+        global: "var(--radius)",
+      }
+    },
+  },
+  plugins: [],
+}
