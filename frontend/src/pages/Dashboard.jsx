@@ -11,7 +11,7 @@ const client = new Client()
 const avatars = new Avatars(client);
 
 const Dashboard = () => {
-    const { user } = useAuth();
+    const { user, isAdmin } = useAuth();
     const [status, setStatus] = useState('loading');
     const [apiKeyData, setApiKeyData] = useState(null);
     const [usecase, setUsecase] = useState('');
@@ -97,18 +97,30 @@ const Dashboard = () => {
                 >
                     <UserIcon className="w-4 h-4" /> Profile Details
                 </button>
-                <button
-                    onClick={() => setActiveTab('api_keys')}
-                    className={`px-6 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center gap-2 ${activeTab === 'api_keys' ? 'bg-card text-primary shadow-sm ring-1 ring-border/50' : 'text-foreground/70 hover:text-foreground hover:bg-card/50'}`}
-                >
-                    <Key className="w-4 h-4" /> API Access
-                </button>
-                <button
-                    onClick={() => setActiveTab('api_docs')}
-                    className={`px-6 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center gap-2 ${activeTab === 'api_docs' ? 'bg-card text-primary shadow-sm ring-1 ring-border/50' : 'text-foreground/70 hover:text-foreground hover:bg-card/50'}`}
-                >
-                    <BookOpen className="w-4 h-4" /> Code Snippets
-                </button>
+                {!isAdmin && (
+                    <>
+                        <button
+                            onClick={() => setActiveTab('api_keys')}
+                            className={`px-6 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center gap-2 ${activeTab === 'api_keys' ? 'bg-card text-primary shadow-sm ring-1 ring-border/50' : 'text-foreground/70 hover:text-foreground hover:bg-card/50'}`}
+                        >
+                            <Key className="w-4 h-4" /> API Access
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('api_docs')}
+                            className={`px-6 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center gap-2 ${activeTab === 'api_docs' ? 'bg-card text-primary shadow-sm ring-1 ring-border/50' : 'text-foreground/70 hover:text-foreground hover:bg-card/50'}`}
+                        >
+                            <BookOpen className="w-4 h-4" /> Code Snippets
+                        </button>
+                    </>
+                )}
+                {isAdmin && (
+                    <button
+                        onClick={() => setActiveTab('admin_redirect')}
+                        className={`px-6 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center gap-2 ${activeTab === 'admin_redirect' ? 'bg-card text-accent shadow-sm ring-1 ring-border/50' : 'text-foreground/70 hover:text-foreground hover:bg-card/50'}`}
+                    >
+                        <Shield className="w-4 h-4" /> Admin Controls
+                    </button>
+                )}
             </div>
 
             <div className="mt-8">
@@ -135,6 +147,7 @@ const Dashboard = () => {
                                 <div>
                                     <label className="block text-sm font-semibold mb-2 text-foreground/80 flex items-center gap-2">
                                         <UserIcon className="w-4 h-4" /> Full Name
+                                        <span className="ml-auto bg-green-500/10 text-green-500 text-xs font-bold px-2 py-1 rounded-md border border-green-500/20">Free Tier</span>
                                     </label>
                                     <input 
                                         type="text"
@@ -307,6 +320,22 @@ response = requests.get(url, headers=headers, params=params)
                                 <p className="text-sm text-foreground/70 max-w-sm mx-auto">You need an approved API key to view the integration snippets. Head over to the API Access tab to request one!</p>
                             </div>
                         )}
+                    </div>
+                )}
+
+                {activeTab === 'admin_redirect' && (
+                    <div className="glass-panel p-8 rounded-2xl h-fit hover-lift max-w-2xl text-center">
+                        <Shield className="w-16 h-16 text-accent mx-auto mb-6" />
+                        <h2 className="text-2xl font-bold mb-4">Administrator Account</h2>
+                        <p className="text-foreground/70 mb-8 max-w-md mx-auto">
+                            You are logged in as a system administrator. API key requests are not required for your account. Please use the Admin Panel to manage users, themes, and system settings.
+                        </p>
+                        <a 
+                            href="/admin" 
+                            className="inline-flex items-center gap-2 bg-accent hover:bg-accent/90 text-white font-bold py-3 px-8 rounded-xl transition-all shadow-lg hover:shadow-accent/25 active:scale-95"
+                        >
+                            Go to Admin Panel
+                        </a>
                     </div>
                 )}
             </div>

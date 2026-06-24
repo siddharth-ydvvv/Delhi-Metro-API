@@ -77,24 +77,10 @@ export const ThemeProvider = ({ children }) => {
     };
 
     const toggleTheme = () => {
-        let newMode;
-        const currentStored = localStorage.getItem('portal_user_mode');
-        
-        // Cycle: light -> dark -> system -> light
-        if (currentStored === 'light') newMode = 'dark';
-        else if (currentStored === 'dark') newMode = 'system';
-        else newMode = 'light'; // default to light from system
-
+        const newMode = themeMode === 'light' ? 'dark' : 'light';
         localStorage.setItem('portal_user_mode', newMode);
-        
-        if (newMode === 'system') {
-            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            setThemeMode(prefersDark ? 'dark' : 'light');
-            document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
-        } else {
-            setThemeMode(newMode);
-            document.documentElement.setAttribute('data-theme', newMode);
-        }
+        setThemeMode(newMode);
+        document.documentElement.setAttribute('data-theme', newMode);
     };
 
     return (

@@ -76,9 +76,19 @@
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
 
   &:hover {
-    transform: translateY(-4px) scale(1.01);
-    box-shadow: 0 12px 40px -10px color-mix(in srgb, var(--primary) 30%, transparent);
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0 15px 45px -10px color-mix(in srgb, var(--primary) 40%, transparent);
+    border-color: color-mix(in srgb, var(--primary) 50%, transparent);
   }
+}
+
+/* Hide scrollbars for terminal view */
+.custom-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.custom-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @utility text-gradient {
