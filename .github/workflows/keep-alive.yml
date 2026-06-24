@@ -1,4 +1,4 @@
-name: Keep Render App Alive
+name: Keep Services Alive
 
 on:
   schedule:
@@ -7,7 +7,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  ping:
+  ping-render:
+    name: Ping Render API
     runs-on: ubuntu-latest
     steps:
       - name: Ping Render URL
@@ -17,4 +18,18 @@ jobs:
             exit 0
           fi
           echo "Pinging ${{ secrets.RENDER_URL }} to keep it awake..."
-          curl -f "${{ secrets.RENDER_URL }}" || echo "Failed to ping, but workflow will continue"
+          curl -f "${{ secrets.RENDER_URL }}" || echo "Failed to ping Render, but workflow will continue"
+
+  ping-appwrite:
+    name: Ping Appwrite Project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Appwrite Health Endpoint
+        run: |
+          APPWRITE_URL="${{ secrets.APPWRITE_HEALTH_URL }}"
+          if [ -z "$APPWRITE_URL" ]; then
+            # Default to the SGP endpoint if no secret is set
+            APPWRITE_URL="https://sgp.cloud.appwrite.io/v1/health"
+          fi
+          echo "Pinging $APPWRITE_URL to keep Appwrite warm..."
+          curl -f "$APPWRITE_URL" || echo "Failed to ping Appwrite, but workflow will continue"
