@@ -4,6 +4,7 @@ import { databases } from '../context/ThemeContext';
 import { CONFIG } from '../config';
 import { ID, Query, Client, Avatars } from 'appwrite';
 import { Key, Copy, Check, Clock, XCircle, User as UserIcon, Shield, Mail, BookOpen } from 'lucide-react';
+import AlertModal from '../components/AlertModal';
 
 const client = new Client()
     .setEndpoint(CONFIG.APPWRITE_ENDPOINT)
@@ -18,6 +19,7 @@ const Dashboard = () => {
     const [saving, setSaving] = useState(false);
     const [copied, setCopied] = useState(false);
     const [activeTab, setActiveTab] = useState('profile');
+    const [modalConfig, setModalConfig] = useState({ isOpen: false, title: '', message: '', type: 'info' });
 
     useEffect(() => {
         if (user) {
@@ -47,7 +49,9 @@ const Dashboard = () => {
     };
 
     const submitRequest = async () => {
-        if (!usecase.trim()) return alert('Please describe your use case.');
+        if (!usecase.trim()) {
+            return setModalConfig({ isOpen: true, title: 'Input Required', message: 'Please describe your use case to request access.', type: 'error' });
+        }
         setSaving(true);
         try {
             let locationStr = 'Unknown Location';
@@ -62,6 +66,7 @@ const Dashboard = () => {
             }
 
             const usecasePayload = {
+                name: user.name || 'Developer',
                 text: usecase.trim(),
                 location: locationStr,
                 message: ''
@@ -81,7 +86,7 @@ const Dashboard = () => {
             );
             setStatus('pending');
         } catch (error) {
-            alert('Failed to submit request: ' + error.message);
+            setModalConfig({ isOpen: true, title: 'Error', message: 'Failed to submit request: ' + error.message, type: 'error' });
         } finally {
             setSaving(false);
         }
@@ -380,6 +385,14 @@ response = requests.get(url, headers=headers, params=params)
                     </div>
                 )}
             </div>
+
+            <AlertModal 
+                isOpen={modalConfig.isOpen}
+                title={modalConfig.title}
+                message={modalConfig.message}
+                type={modalConfig.type}
+                onClose={() => setModalConfig({ ...modalConfig, isOpen: false })}
+            />
         </div>
     );
 };

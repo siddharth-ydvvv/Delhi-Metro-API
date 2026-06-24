@@ -3,6 +3,7 @@ import { databases, useTheme } from '../context/ThemeContext';
 import { CONFIG } from '../config';
 import { ID, Query } from 'appwrite';
 import { Shield, Users, Palette } from 'lucide-react';
+import ActionModal from '../components/ActionModal';
 
 const AdminPanel = () => {
     const [requests, setRequests] = useState([]);
@@ -11,6 +12,7 @@ const AdminPanel = () => {
     const { globalConfig, loadGlobalTheme } = useTheme();
 
     const [formConfig, setFormConfig] = useState(globalConfig);
+    const [modalConfig, setModalConfig] = useState({ isOpen: false, reqData: null, type: '' });
 
     useEffect(() => {
         fetchRequests();
@@ -35,16 +37,29 @@ const AdminPanel = () => {
         }
     };
 
-    const handleAction = async (req, action) => {
+    const handleActionOpen = (req, action) => {
+        let parsedUsecase = { text: req.usecase, name: 'Developer' };
         try {
-            let msg = '';
-            if (action === 'rejected') {
-                msg = prompt("Enter reason for rejection:");
-                if (msg === null) return;
-            } else if (action === 'approved') {
-                msg = prompt("Enter a welcome message (optional):", "Welcome aboard! Here is your API key.");
-                if (msg === null) return;
+            const parsed = JSON.parse(req.usecase);
+            if (parsed && typeof parsed === 'object') {
+                parsedUsecase = { ...parsedUsecase, ...parsed };
             }
+        } catch (e) {}
+        
+        setModalConfig({
+            isOpen: true,
+            type: action,
+            reqData: { ...req, usecase: parsedUsecase.text, name: parsedUsecase.name }
+        });
+    };
+
+    const handleActionSubmit = async (msg) => {
+        const { reqData, type } = modalConfig;
+        const action = type;
+        const req = reqData;
+        setModalConfig({ ...modalConfig, isOpen: false });
+
+        try {
 
             let parsedUsecase = { text: req.usecase, location: 'Unknown Location', message: '' };
             try {
@@ -178,8 +193,8 @@ const AdminPanel = () => {
                                         <p className="text-sm bg-background/50 p-3 rounded-md border border-border/50">{usecaseText}</p>
                                     </div>
                                     <div className="flex gap-2 w-full sm:w-auto">
-                                        <button onClick={() => handleAction(req, 'rejected')} className="flex-1 sm:flex-none px-4 py-2 text-sm font-medium text-red-500 hover:bg-red-500/10 rounded-md transition-colors">Reject</button>
-                                        <button onClick={() => handleAction(req, 'approved')} className="flex-1 sm:flex-none px-4 py-2 text-sm font-medium bg-green-500 text-white hover:bg-green-600 rounded-md transition-colors">Approve</button>
+                                        <button onClick={() => handleActionOpen(req, 'rejected')} className="flex-1 sm:flex-none px-4 py-2 text-sm font-medium text-red-500 hover:bg-red-500/10 rounded-md transition-colors">Reject</button>
+                                        <button onClick={() => handleActionOpen(req, 'approved')} className="flex-1 sm:flex-none px-4 py-2 text-sm font-medium bg-green-500 text-white hover:bg-green-600 rounded-md transition-colors">Approve</button>
                                     </div>
                                 </div>
                             );
@@ -260,6 +275,14 @@ const AdminPanel = () => {
                     </div>
                 </div>
             )}
+
+            <ActionModal 
+                isOpen={modalConfig.isOpen}
+                type={modalConfig.type}
+                reqData={modalConfig.reqData}
+                onClose={() => setModalConfig({ ...modalConfig, isOpen: false })}
+                onSubmit={handleActionSubmit}
+            />
         </div>
     );
 };

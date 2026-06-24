@@ -184,3 +184,32 @@ app.include_router(api_router, prefix="/api/v2", dependencies=[Depends(validate_
 async def root_redirect():
     """Root status endpoint."""
     return {"status": "API is online", "message": "Access restricted to valid API keys."}
+
+from pydantic import BaseModel
+import google.generativeai as genai
+import os
+
+class GenerateMessageRequest(BaseModel):
+    name: str = "Developer"
+    usecase: str
+    action: str # "approve" or "reject"
+    
+@app.post("/api/admin/generate-message", include_in_schema=False)
+async def generate_admin_message(req: GenerateMessageRequest):
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        return {"message": "[Fallback] Backend is missing GEMINI_API_KEY. Default message."}
+        
+    genai.configure(api_key=api_key)
+    model = genai.GenerativeModel("gemini-1.5-flash")
+    
+    if req.action == "approve":
+        prompt = f"Write a very short, polite 1-2 sentence welcome message granting API access to a developer named {req.name}. Their use case is: '{req.usecase}'. Do not include greetings like 'Dear', just a direct welcoming statement acknowledging their use case."
+    else:
+        prompt = f"Write a very short, polite 1-2 sentence rejection message for an API key request from a developer named {req.name}. Their use case was: '{req.usecase}'. Explain politely that we cannot grant access for this use case at this time."
+        
+    try:
+        response = model.generate_content(prompt)
+        return {"message": response.text.strip()}
+    except Exception as e:
+        return {"message": f"AI Error: {str(e)}"}

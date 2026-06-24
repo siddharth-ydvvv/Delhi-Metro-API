@@ -1,0 +1,98 @@
+import React, { useState } from 'react';
+import { X, Bot, AlertTriangle, CheckCircle, Send } from 'lucide-react';
+
+const ActionModal = ({ isOpen, onClose, onSubmit, type, reqData }) => {
+    const [message, setMessage] = useState('');
+    const [isGenerating, setIsGenerating] = useState(false);
+
+    if (!isOpen || !reqData) return null;
+
+    const isApprove = type === 'approved';
+
+    const handleGenerate = async () => {
+        setIsGenerating(true);
+        try {
+            // Wait, we need to call the local endpoint, since frontend and backend are decoupled here we can use relative path or configured endpoint
+            const res = await fetch('https://metro-routes-api.onrender.com/api/admin/generate-message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: reqData.name || 'Developer',
+                    usecase: reqData.usecase,
+                    action: isApprove ? 'approve' : 'reject'
+                })
+            });
+            const data = await res.json();
+            if (data.message) {
+                setMessage(data.message);
+            }
+        } catch (e) {
+            alert('Failed to generate message. Is the backend running?');
+        } finally {
+            setIsGenerating(false);
+        }
+    };
+
+    return (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+            <div className="bg-card w-full max-w-lg rounded-2xl border border-border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                <div className="flex items-center justify-between p-5 border-b border-border/50">
+                    <div className="flex items-center gap-3">
+                        {isApprove ? <CheckCircle className="text-green-500 w-6 h-6" /> : <AlertTriangle className="text-red-500 w-6 h-6" />}
+                        <h2 className="text-xl font-bold">
+                            {isApprove ? 'Approve Request' : 'Reject Request'}
+                        </h2>
+                    </div>
+                    <button onClick={onClose} className="text-foreground/50 hover:text-foreground transition-colors p-1 rounded-lg hover:bg-muted">
+                        <X className="w-5 h-5" />
+                    </button>
+                </div>
+
+                <div className="p-6">
+                    <div className="bg-muted/50 p-4 rounded-xl mb-5 text-sm border border-border/50">
+                        <span className="font-bold block mb-1">User: <span className="font-normal text-foreground/80">{reqData.name || 'Developer'} ({reqData.email})</span></span>
+                        <span className="font-bold block">Usecase: <span className="font-normal text-foreground/80">{reqData.usecase}</span></span>
+                    </div>
+
+                    <label className="block text-sm font-semibold mb-2 flex justify-between items-end">
+                        <span>{isApprove ? 'Welcome Message' : 'Rejection Reason'}</span>
+                        <button 
+                            onClick={handleGenerate}
+                            disabled={isGenerating}
+                            className="text-xs flex items-center gap-1.5 bg-accent/10 text-accent hover:bg-accent/20 px-3 py-1.5 rounded-lg transition-colors font-bold disabled:opacity-50"
+                        >
+                            <Bot className="w-3.5 h-3.5" />
+                            {isGenerating ? 'Drafting...' : 'Draft with AI'}
+                        </button>
+                    </label>
+                    <textarea 
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        placeholder={isApprove ? "e.g. Welcome aboard! Here is your API key." : "e.g. Please provide more details about your application."}
+                        className="w-full bg-background border border-border rounded-xl p-4 min-h-[100px] text-sm focus:ring-2 focus:ring-primary/50 outline-none resize-none mb-4"
+                    />
+
+                    {!isApprove && (
+                        <div className="flex flex-wrap gap-2 mb-2">
+                            <button onClick={() => setMessage("Your use case description is too vague. Please resubmit with more details.")} className="text-xs bg-muted hover:bg-border px-3 py-1.5 rounded-full transition-colors">Vague Use Case</button>
+                            <button onClick={() => setMessage("This API is intended for transit applications. Your request does not align with our terms.")} className="text-xs bg-muted hover:bg-border px-3 py-1.5 rounded-full transition-colors">Invalid Use Case</button>
+                        </div>
+                    )}
+                </div>
+
+                <div className="bg-muted/30 p-4 border-t border-border/50 flex justify-end gap-3">
+                    <button onClick={onClose} className="px-5 py-2.5 rounded-xl font-medium text-sm hover:bg-muted transition-colors">Cancel</button>
+                    <button 
+                        onClick={() => onSubmit(message)}
+                        className={`px-6 py-2.5 rounded-xl font-bold text-sm text-white flex items-center gap-2 transition-transform active:scale-95 ${isApprove ? 'bg-green-500 hover:bg-green-600 shadow-lg shadow-green-500/20' : 'bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/20'}`}
+                    >
+                        <Send className="w-4 h-4" />
+                        {isApprove ? 'Confirm Approval' : 'Confirm Rejection'}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default ActionModal;
