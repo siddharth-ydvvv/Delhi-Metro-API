@@ -63,7 +63,6 @@ const Home = () => {
                             <div className="text-sm font-bold text-foreground/50 mt-2 uppercase tracking-widest">Avg Response</div>
                         </div>
                     </div>
-                    </div>
                     
                     {/* Live Animation / Interactive Preview */}
                     <div className="mt-20 relative max-w-4xl mx-auto">
