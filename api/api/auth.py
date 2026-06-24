@@ -16,14 +16,15 @@ _API_KEY_CACHE: Dict[str, Tuple[bool, float]] = {}
 CACHE_TTL = 300  # 5 minutes
 
 def _verify_with_appwrite(api_key: str) -> bool:
-    if not settings.appwrite_project_id or not settings.appwrite_database_id or not settings.appwrite_api_key:
+    if not settings.appwrite_project_id or not settings.appwrite_database_id:
         print("Warning: Appwrite configuration is missing. Cannot validate API key.")
         return False
 
     client = Client()
     client.set_endpoint(settings.appwrite_endpoint)
     client.set_project(settings.appwrite_project_id)
-    client.set_key(settings.appwrite_api_key)
+    if settings.appwrite_api_key:
+        client.set_key(settings.appwrite_api_key)
 
     databases = Databases(client)
     
@@ -37,7 +38,7 @@ def _verify_with_appwrite(api_key: str) -> bool:
                 Query.limit(1)
             ]
         )
-        return response["total"] > 0
+        return response.total > 0
     except Exception as e:
         print(f"Appwrite Validation Error: {e}")
         return False

@@ -31,7 +31,11 @@ const App = () => {
                             <main>
                                 <Routes>
                                     <Route path="/" element={<Home />} />
-                                    <Route path="/explorer" element={<Explorer />} />
+                                    <Route path="/explorer" element={
+                                        <ProtectedRoute requireAdmin={true}>
+                                            <Explorer />
+                                        </ProtectedRoute>
+                                    } />
                                     <Route path="/docs" element={<Docs />} />
                                     <Route path="/dashboard" element={
                                         <ProtectedRoute>

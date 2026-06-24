@@ -48,7 +48,7 @@ const Navbar = () => {
                 <div className="flex items-center gap-6">
                     <div className="hidden md:flex gap-6 font-semibold text-sm text-foreground/70">
                         <Link to="/" className={`${location.pathname === '/' ? 'text-primary drop-shadow-sm' : 'hover:text-foreground hover:drop-shadow-sm'} transition-all`}>Home</Link>
-                        <Link to="/explorer" className={`${location.pathname === '/explorer' ? 'text-primary drop-shadow-sm' : 'hover:text-foreground hover:drop-shadow-sm'} transition-all`}>Explorer</Link>
+                        {isAdmin && <Link to="/explorer" className={`${location.pathname === '/explorer' ? 'text-primary drop-shadow-sm' : 'hover:text-foreground hover:drop-shadow-sm'} transition-all`}>Explorer</Link>}
                         <Link to="/docs" className={`${location.pathname === '/docs' ? 'text-primary drop-shadow-sm' : 'hover:text-foreground hover:drop-shadow-sm'} transition-all`}>Docs</Link>
                         {user && <Link to="/dashboard" className={`${location.pathname === '/dashboard' ? 'text-primary drop-shadow-sm' : 'hover:text-foreground hover:drop-shadow-sm'} transition-all`}>Dashboard</Link>}
                         {isAdmin && <Link to="/admin" className={`${location.pathname === '/admin' ? 'text-accent drop-shadow-sm' : 'hover:text-foreground hover:drop-shadow-sm'} transition-all`}>Admin</Link>}

@@ -1,11 +1,11 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Map, Train, Bell, Package, Zap, Lock, TerminalSquare, Server, ArrowRight, Code, Activity, BookOpen } from 'lucide-react';
+import { Map, Train, Bell, Package, Zap, Lock, TerminalSquare, Server, ArrowRight, Code, Activity, BookOpen, Compass } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AnimatedMap from '../components/AnimatedMap';
 
 const Home = () => {
-    const { user, login } = useAuth();
+    const { user, login, isAdmin } = useAuth();
 
     return (
         <div className="overflow-x-hidden">
@@ -45,10 +45,12 @@ const Home = () => {
                                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                             </Link>
                         )}
-                        <Link to="/explorer" className="bg-[#8b5cf6] hover:bg-[#8b5cf6]/90 text-white font-bold py-4 px-10 rounded-2xl shadow-xl shadow-[#8b5cf6]/20 transition-all hover:-translate-y-1 active:scale-95 w-full sm:w-auto flex items-center justify-center gap-3 text-lg group">
-                            <Compass className="w-5 h-5" /> Try API Explorer
-                            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                        </Link>
+                        {isAdmin && (
+                            <Link to="/explorer" className="bg-[#8b5cf6] hover:bg-[#8b5cf6]/90 text-white font-bold py-4 px-10 rounded-2xl shadow-xl shadow-[#8b5cf6]/20 transition-all hover:-translate-y-1 active:scale-95 w-full sm:w-auto flex items-center justify-center gap-3 text-lg group">
+                                <Compass className="w-5 h-5" /> Try API Explorer
+                                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                            </Link>
+                        )}
                         <Link to="/docs" className="glass-panel hover:bg-muted/50 font-bold py-4 px-10 rounded-2xl transition-all w-full sm:w-auto flex items-center justify-center gap-3 text-lg hover-lift ring-1 ring-border/50 text-foreground/80">
                             <BookOpen className="w-5 h-5" /> View Docs
                         </Link>
