@@ -97,7 +97,7 @@ app = FastAPI(
     debug=settings.debug,
     lifespan=lifespan,
     servers=[
-        {"url": "https://delhi-metro-api.onrender.com", "description": "Production Cloud Server"}
+        {"url": "https://metro-routes-api.onrender.com", "description": "Production Cloud Server"}
     ],
     docs_url=None,  
     redoc_url=None, 

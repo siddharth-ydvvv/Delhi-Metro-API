@@ -1,6 +1,6 @@
 export const CONFIG = {
     // API URL - if testing locally, change to http://localhost:8000
-    API_BASE_URL: import.meta.env.VITE_API_BASE_URL || 'https://delhi-metro-api.onrender.com',
+    API_BASE_URL: import.meta.env.VITE_API_BASE_URL || 'https://metro-routes-api.onrender.com',
     
     // Appwrite configuration
     APPWRITE_ENDPOINT: 'https://sgp.cloud.appwrite.io/v1',

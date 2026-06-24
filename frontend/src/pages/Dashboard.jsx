@@ -255,7 +255,7 @@ const Dashboard = () => {
                                     <h3 className="font-bold text-lg">cURL Request</h3>
                                     <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30">
                                         <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
-<span className="text-[#c586c0]">curl</span> -X GET <span className="text-[#ce9178]">"https://delhi-metro-api.onrender.com/api/v2/route?from=DWSE&to=HUCC"</span> \
+<span className="text-[#c586c0]">curl</span> -X GET <span className="text-[#ce9178]">"https://metro-routes-api.onrender.com/api/v2/route?from=DWSE&to=HUCC"</span> \
   -H <span className="text-[#ce9178]">"x-api-key: {apiKeyData?.apiKey}"</span>
                                         </pre>
                                     </div>
@@ -267,7 +267,7 @@ const Dashboard = () => {
                                         <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
 <span className="text-[#c586c0]">import</span> requests
 
-url = <span className="text-[#ce9178]">"https://delhi-metro-api.onrender.com/api/v2/route"</span>
+url = <span className="text-[#ce9178]">"https://metro-routes-api.onrender.com/api/v2/route"</span>
 headers = <span className="text-[#dcdcaa]">{"{"}</span>
     <span className="text-[#ce9178]">"x-api-key"</span>: <span className="text-[#ce9178]">"{apiKeyData?.apiKey}"</span>
 <span className="text-[#dcdcaa]">{"}"}</span>
@@ -286,7 +286,7 @@ response = requests.get(url, headers=headers, params=params)
                                     <h3 className="font-bold text-lg">Node.js (Fetch)</h3>
                                     <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30">
                                         <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
-<span className="text-[#569cd6]">const</span> url = <span className="text-[#ce9178]">"https://delhi-metro-api.onrender.com/api/v2/route?from=DWSE&to=HUCC"</span>;
+<span className="text-[#569cd6]">const</span> url = <span className="text-[#ce9178]">"https://metro-routes-api.onrender.com/api/v2/route?from=DWSE&to=HUCC"</span>;
 
 <span className="text-[#569cd6]">const</span> response = <span className="text-[#c586c0]">await</span> <span className="text-[#dcdcaa]">fetch</span>(url, <span className="text-[#dcdcaa]">{"{"}</span>
     <span className="text-[#9cdcfe]">headers</span>: <span className="text-[#dcdcaa]">{"{"}</span>
