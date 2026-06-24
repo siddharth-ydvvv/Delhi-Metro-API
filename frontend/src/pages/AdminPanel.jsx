@@ -112,7 +112,7 @@ const AdminPanel = () => {
 
             if (action === 'decrease_limit') {
                 // We are updating a user profile
-                let profileDocId = ID.unique();
+                let profileDocId = null;
                 try {
                     const existingProfile = await databases.listDocuments(
                         CONFIG.APPWRITE_DATABASE_ID,
@@ -131,7 +131,7 @@ const AdminPanel = () => {
                     apiKey: null
                 };
 
-                if (profileDocId === ID.unique()) {
+                if (!profileDocId) {
                     await databases.createDocument(CONFIG.APPWRITE_DATABASE_ID, CONFIG.APPWRITE_COLLECTION_ID, ID.unique(), profileData);
                 } else {
                     await databases.updateDocument(CONFIG.APPWRITE_DATABASE_ID, CONFIG.APPWRITE_COLLECTION_ID, profileDocId, profileData);
