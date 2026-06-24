@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.dependencies import get_dmrc_client
 from app.api.dependencies import get_dmrc_frontend_client
@@ -271,3 +272,9 @@ from app.api.auth import validate_api_key
 # Mount both versions for backwards compatibility (Secured with API Key!)
 app.include_router(api_router, prefix="/api/v1", dependencies=[Depends(validate_api_key)])
 app.include_router(api_router, prefix="/api/v2", dependencies=[Depends(validate_api_key)])
+
+# Developer Portal — served as static files
+import os
+portal_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "developer-portal")
+if os.path.isdir(portal_dir):
+    app.mount("/portal", StaticFiles(directory=portal_dir, html=True), name="portal")
