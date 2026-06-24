@@ -20,6 +20,7 @@ const Dashboard = () => {
     const [usecase, setUsecase] = useState('');
     const [saving, setSaving] = useState(false);
     const [copied, setCopied] = useState(false);
+    const [copiedSnippet, setCopiedSnippet] = useState('');
     const [activeTab, setActiveTab] = useState('profile');
     const [modalConfig, setModalConfig] = useState({ isOpen: false, title: '', message: '', type: 'info' });
     const { sendNotification } = useNotifications();
@@ -159,11 +160,16 @@ const Dashboard = () => {
     };
 
     const handleCopy = () => {
-        if (apiKeyData?.apiKey) {
-            navigator.clipboard.writeText(apiKeyData.apiKey);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        }
+        if (!apiKeyData) return;
+        navigator.clipboard.writeText(apiKeyData.apiKey);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+    };
+
+    const handleCopySnippet = (type, text) => {
+        navigator.clipboard.writeText(text);
+        setCopiedSnippet(type);
+        setTimeout(() => setCopiedSnippet(''), 2000);
     };
 
     const avatarUrl = user?.name ? avatars.getInitials(user.name, 200, 200).toString() : '';
@@ -428,11 +434,20 @@ const Dashboard = () => {
                                     
                                     <div className="space-y-5">
                                         <div>
-                                            <div className="flex items-center gap-2 mb-2">
-                                                <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-                                                <h4 className="font-bold text-sm">cURL</h4>
+                                            <div className="flex items-center justify-between mb-2">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                                                    <h4 className="font-bold text-sm">cURL</h4>
+                                                </div>
+                                                <button 
+                                                    onClick={() => handleCopySnippet('curl', `curl -X GET "https://metro-routes-api.onrender.com/api/v2/route?from=DWSE&to=HUCC" \\\n  -H "x-api-key: ${apiKeyData?.apiKey}"`)}
+                                                    className="text-xs flex items-center gap-1.5 text-foreground/50 hover:text-foreground transition-colors bg-muted/50 hover:bg-muted px-2 py-1 rounded-md"
+                                                >
+                                                    {copiedSnippet === 'curl' ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                                                    {copiedSnippet === 'curl' ? 'Copied' : 'Copy'}
+                                                </button>
                                             </div>
-                                            <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30 custom-scrollbar">
+                                            <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30">
                                                 <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
 <span className="text-[#c586c0]">curl</span> -X GET <span className="text-[#ce9178]">"https://metro-routes-api.onrender.com/api/v2/route?from=DWSE&to=HUCC"</span> \
   -H <span className="text-[#ce9178]">"x-api-key: {apiKeyData?.apiKey}"</span>
@@ -441,11 +456,20 @@ const Dashboard = () => {
                                         </div>
 
                                         <div>
-                                            <div className="flex items-center gap-2 mb-2">
-                                                <div className="w-2 h-2 rounded-full bg-yellow-500"></div>
-                                                <h4 className="font-bold text-sm">Python (Requests)</h4>
+                                            <div className="flex items-center justify-between mb-2">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="w-2 h-2 rounded-full bg-yellow-500"></div>
+                                                    <h4 className="font-bold text-sm">Python (Requests)</h4>
+                                                </div>
+                                                <button 
+                                                    onClick={() => handleCopySnippet('python', `import requests\n\nurl = "https://metro-routes-api.onrender.com/api/v2/route"\nheaders = {\n    "x-api-key": "${apiKeyData?.apiKey}"\n}\nparams = {\n    "from": "DWSE",\n    "to": "HUCC"\n}\n\nresponse = requests.get(url, headers=headers, params=params)\nprint(response.json())`)}
+                                                    className="text-xs flex items-center gap-1.5 text-foreground/50 hover:text-foreground transition-colors bg-muted/50 hover:bg-muted px-2 py-1 rounded-md"
+                                                >
+                                                    {copiedSnippet === 'python' ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                                                    {copiedSnippet === 'python' ? 'Copied' : 'Copy'}
+                                                </button>
                                             </div>
-                                            <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30 custom-scrollbar">
+                                            <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30">
                                                 <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
 <span className="text-[#c586c0]">import</span> requests
 
@@ -465,11 +489,20 @@ response = requests.get(url, headers=headers, params=params)
                                         </div>
 
                                         <div>
-                                            <div className="flex items-center gap-2 mb-2">
-                                                <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                                                <h4 className="font-bold text-sm">Node.js (Fetch)</h4>
+                                            <div className="flex items-center justify-between mb-2">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                                                    <h4 className="font-bold text-sm">Node.js (Fetch)</h4>
+                                                </div>
+                                                <button 
+                                                    onClick={() => handleCopySnippet('node', `const url = "https://metro-routes-api.onrender.com/api/v2/route?from=DWSE&to=HUCC";\n\nconst response = await fetch(url, {\n    headers: {\n        "x-api-key": "${apiKeyData?.apiKey}"\n    }\n});\n\nconst data = await response.json();\nconsole.log(data);`)}
+                                                    className="text-xs flex items-center gap-1.5 text-foreground/50 hover:text-foreground transition-colors bg-muted/50 hover:bg-muted px-2 py-1 rounded-md"
+                                                >
+                                                    {copiedSnippet === 'node' ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                                                    {copiedSnippet === 'node' ? 'Copied' : 'Copy'}
+                                                </button>
                                             </div>
-                                            <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30 custom-scrollbar">
+                                            <div className="bg-[#1e1e1e] rounded-xl p-4 overflow-x-auto border border-border/30">
                                                 <pre className="text-[#d4d4d4] font-mono text-sm leading-relaxed">
 <span className="text-[#569cd6]">const</span> url = <span className="text-[#ce9178]">"https://metro-routes-api.onrender.com/api/v2/route?from=DWSE&to=HUCC"</span>;
 
