@@ -23,11 +23,13 @@ const ActionModal = ({ isOpen, onClose, onSubmit, type, reqData }) => {
                 })
             });
             const data = await res.json();
-            if (data.message) {
+            if (data.message && !data.message.startsWith('AI Error:')) {
                 setMessage(data.message);
+            } else {
+                setMessage('Error: ' + data.message);
             }
         } catch (e) {
-            alert('Failed to generate message. Is the backend running?');
+            setMessage('Failed to generate AI message. Is the backend running?');
         } finally {
             setIsGenerating(false);
         }

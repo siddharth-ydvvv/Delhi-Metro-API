@@ -4,6 +4,7 @@ import { CONFIG } from '../config';
 import { ID, Query } from 'appwrite';
 import { Shield, Users, Palette, Settings, Bell, ZapOff } from 'lucide-react';
 import ActionModal from '../components/ActionModal';
+import AlertModal from '../components/AlertModal';
 import { useNotifications } from '../context/NotificationContext';
 
 const AdminPanel = () => {
@@ -14,6 +15,7 @@ const AdminPanel = () => {
 
     const [formConfig, setFormConfig] = useState(globalConfig);
     const [modalConfig, setModalConfig] = useState({ isOpen: false, reqData: null, type: '' });
+    const [alertConfig, setAlertConfig] = useState({ isOpen: false, title: '', message: '', type: 'info' });
     const { sendNotification } = useNotifications();
 
     const [allUsers, setAllUsers] = useState([]);
@@ -165,7 +167,7 @@ const AdminPanel = () => {
             }
             
         } catch (e) {
-            alert('Failed to process action: ' + e.message);
+            setAlertConfig({ isOpen: true, title: 'Action Failed', message: 'Failed to process action: ' + e.message, type: 'error' });
         }
     };
 
@@ -188,9 +190,9 @@ const AdminPanel = () => {
             } else {
                 await databases.createDocument(CONFIG.APPWRITE_DATABASE_ID, CONFIG.APPWRITE_COLLECTION_ID, docId, data);
             }
-            alert('Global limit updated successfully');
+            setAlertConfig({ isOpen: true, title: 'Success', message: 'Global limit updated successfully!', type: 'success' });
         } catch(e) {
-            alert('Failed to update limit');
+            setAlertConfig({ isOpen: true, title: 'Update Failed', message: 'Failed to update limit: ' + e.message, type: 'error' });
         }
     };
 
@@ -226,9 +228,9 @@ const AdminPanel = () => {
                 );
             }
             await loadGlobalTheme();
-            alert('Theme updated globally!');
+            setAlertConfig({ isOpen: true, title: 'Success', message: 'Theme updated globally!', type: 'success' });
         } catch (e) {
-            alert('Failed to save theme: ' + e.message);
+            setAlertConfig({ isOpen: true, title: 'Update Failed', message: 'Failed to save theme: ' + e.message, type: 'error' });
         }
     };
 
@@ -437,6 +439,14 @@ const AdminPanel = () => {
                 reqData={modalConfig.reqData}
                 onClose={() => setModalConfig({ ...modalConfig, isOpen: false })}
                 onSubmit={handleActionSubmit}
+            />
+
+            <AlertModal 
+                isOpen={alertConfig.isOpen}
+                title={alertConfig.title}
+                message={alertConfig.message}
+                type={alertConfig.type}
+                onClose={() => setAlertConfig({ ...alertConfig, isOpen: false })}
             />
         </div>
     );

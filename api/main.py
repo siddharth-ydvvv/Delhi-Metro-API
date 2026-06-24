@@ -212,7 +212,13 @@ async def generate_admin_message(req: GenerateMessageRequest):
         prompt = f"Write a very short, polite 1-2 sentence explanation to developer {req.name} that their API request limit has been decreased because of irregular activity or exceeding fair use limits based on their usecase: '{req.usecase}'."
         
     try:
+        model = genai.GenerativeModel("gemini-1.5-flash")
         response = model.generate_content(prompt)
         return {"message": response.text.strip()}
     except Exception as e:
-        return {"message": f"AI Error: {str(e)}"}
+        try:
+            model = genai.GenerativeModel("gemini-pro")
+            response = model.generate_content(prompt)
+            return {"message": response.text.strip()}
+        except Exception as e2:
+            return {"message": f"AI Error: {str(e2)}"}
