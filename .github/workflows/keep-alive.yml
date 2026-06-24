@@ -1,25 +1,15 @@
 name: Keep Services Alive
 
 on:
+  push:
+    branches:
+      - main
   schedule:
     # Runs every 14 minutes
     - cron: "*/14 * * * *"
   workflow_dispatch:
 
 jobs:
-  ping-render:
-    name: Ping Render API
-    runs-on: ubuntu-latest
-    steps:
-      - name: Ping Render URL
-        run: |
-          if [ -z "${{ secrets.RENDER_URL }}" ]; then
-            echo "RENDER_URL secret is not set. Skipping ping."
-            exit 0
-          fi
-          echo "Pinging ${{ secrets.RENDER_URL }} to keep it awake..."
-          curl -f "${{ secrets.RENDER_URL }}" || echo "Failed to ping Render, but workflow will continue"
-
   ping-appwrite:
     name: Ping Appwrite Project
     runs-on: ubuntu-latest
