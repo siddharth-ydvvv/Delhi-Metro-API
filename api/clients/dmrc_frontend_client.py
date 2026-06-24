@@ -7,8 +7,8 @@ from collections.abc import Mapping
 
 import httpx
 
-from app.core.config import settings
-from app.core.errors import UpstreamApiError
+from api.core.config import settings
+from api.core.errors import UpstreamApiError
 
 
 class DmrcFrontendClient:

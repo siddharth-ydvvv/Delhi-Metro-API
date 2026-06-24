@@ -10,7 +10,7 @@ from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.schemas.common import AssetImage, StationFacility
+from api.schemas.common import AssetImage, StationFacility
 
 
 class RouteStrategy(str, Enum):

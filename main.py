@@ -2,10 +2,10 @@
 
 Run the API using:
 
-    uv run uvicorn app.main:app --reload
+    uv run uvicorn api.main:app --reload
 """
 
-from app.main import app
+from api.main import app
 
 __all__ = ["app"]
 

@@ -6,7 +6,7 @@ from fastapi.security import APIKeyHeader
 from appwrite.client import Client
 from appwrite.services.databases import Databases
 from appwrite.query import Query
-from app.core.config import settings
+from api.core.config import settings
 
 api_key_header = APIKeyHeader(name="x-api-key", auto_error=False)
 

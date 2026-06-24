@@ -1,7 +1,7 @@
 import re
 from fastapi import HTTPException
-from app.clients.nmrc_client import NmrcClient
-from app.schemas.nmrc import NmrcStation, NmrcJourneyPlan
+from api.clients.nmrc_client import NmrcClient
+from api.schemas.nmrc import NmrcStation, NmrcJourneyPlan
 
 class NmrcService:
     def __init__(self):

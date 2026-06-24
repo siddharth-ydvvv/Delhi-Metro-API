@@ -8,9 +8,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query
 from fastapi.responses import RedirectResponse, Response
 
-from app.api.dependencies import get_dmrc_service
-from app.api.dependencies import get_map_service
-from app.schemas.dmrc import (
+from api.api.dependencies import get_dmrc_service
+from api.api.dependencies import get_map_service
+from api.schemas.dmrc import (
     FirstLastTrainResponse,
     JourneyFareWithRoute,
     JourneyPlan,
@@ -22,15 +22,15 @@ from app.schemas.dmrc import (
     StationSearchFilter,
     StationSearchResult,
 )
-from app.services.dmrc_service import DmrcService
-from app.schemas.map_assets import (
+from api.services.dmrc_service import DmrcService
+from api.schemas.map_assets import (
     MapAsset,
     MapAssetByFormatResponse,
     MapAssetListResponse,
     MapFamily,
     MapFormat,
 )
-from app.services.map_service import MapService
+from api.services.map_service import MapService
 
 router = APIRouter(prefix="/dmrc", tags=["dmrc"])
 

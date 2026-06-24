@@ -2,9 +2,9 @@
 
 from typing import Annotated
 from fastapi import APIRouter, Depends, Query
-from app.api.dependencies import get_nmrc_service
-from app.schemas.nmrc import NmrcStation, NmrcJourneyPlan
-from app.services.nmrc_service import NmrcService
+from api.api.dependencies import get_nmrc_service
+from api.schemas.nmrc import NmrcStation, NmrcJourneyPlan
+from api.services.nmrc_service import NmrcService
 
 router = APIRouter(prefix="/nmrc", tags=["nmrc"])
 

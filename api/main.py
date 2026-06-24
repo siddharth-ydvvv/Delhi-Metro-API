@@ -11,11 +11,11 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api.dependencies import get_dmrc_client
-from app.api.dependencies import get_dmrc_frontend_client
-from app.api.router import api_router
-from app.core.config import settings
-from app.core.errors import UpstreamApiError
+from api.api.dependencies import get_dmrc_client
+from api.api.dependencies import get_dmrc_frontend_client
+from api.api.router import api_router
+from api.core.config import settings
+from api.core.errors import UpstreamApiError
 
 # --- PREMIUM DOCUMENTATION CONTENT ---
 API_DESCRIPTION = """
@@ -174,7 +174,7 @@ def health_check_v2():
     return {"status": "healthy", "message": "Metro Route API v2 is Live 24/7!"}
 
 from fastapi import Depends
-from app.api.auth import validate_api_key
+from api.api.auth import validate_api_key
 
 # Require API keys for all versions
 app.include_router(api_router, prefix="/api/v1", dependencies=[Depends(validate_api_key)])

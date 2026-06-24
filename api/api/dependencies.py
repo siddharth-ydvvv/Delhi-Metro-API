@@ -3,11 +3,11 @@
 This module builds and exposes singleton-style service dependencies for routers.
 """
 
-from app.clients.dmrc_client import DmrcApiClient
-from app.clients.dmrc_frontend_client import DmrcFrontendClient
-from app.services.dmrc_service import DmrcService
-from app.services.map_service import MapService
-from app.services.nmrc_service import NmrcService
+from api.clients.dmrc_client import DmrcApiClient
+from api.clients.dmrc_frontend_client import DmrcFrontendClient
+from api.services.dmrc_service import DmrcService
+from api.services.map_service import MapService
+from api.services.nmrc_service import NmrcService
 
 _dmrc_client = DmrcApiClient()
 _dmrc_service = DmrcService(_dmrc_client)
