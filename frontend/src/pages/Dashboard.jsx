@@ -50,6 +50,23 @@ const Dashboard = () => {
         if (!usecase.trim()) return alert('Please describe your use case.');
         setSaving(true);
         try {
+            let locationStr = 'Unknown Location';
+            try {
+                const res = await fetch('https://ipapi.co/json/');
+                const geo = await res.json();
+                if (geo.city && geo.country_name) {
+                    locationStr = `${geo.city}, ${geo.country_name}`;
+                }
+            } catch (e) {
+                console.warn('Failed to fetch location', e);
+            }
+
+            const usecasePayload = {
+                text: usecase.trim(),
+                location: locationStr,
+                message: ''
+            };
+
             await databases.createDocument(
                 CONFIG.APPWRITE_DATABASE_ID,
                 CONFIG.APPWRITE_COLLECTION_ID,
@@ -58,7 +75,7 @@ const Dashboard = () => {
                     userId: user.$id,
                     email: user.email,
                     status: 'pending',
-                    usecase: usecase.trim(),
+                    usecase: JSON.stringify(usecasePayload),
                     apiKey: null,
                 }
             );
@@ -79,6 +96,18 @@ const Dashboard = () => {
     };
 
     const avatarUrl = user?.name ? avatars.getInitials(user.name, 200, 200).toString() : '';
+
+    let adminMessage = null;
+    if (apiKeyData && apiKeyData.usecase) {
+        try {
+            const parsed = JSON.parse(apiKeyData.usecase);
+            if (parsed && typeof parsed === 'object' && parsed.message) {
+                adminMessage = parsed.message;
+            }
+        } catch (e) {
+            // Raw string, no message
+        }
+    }
 
     return (
         <div className="max-w-5xl mx-auto px-4 py-12">
@@ -219,12 +248,24 @@ const Dashboard = () => {
                             <div className="text-center py-10 bg-red-500/5 rounded-xl border border-red-500/20">
                                 <XCircle className="w-14 h-14 text-red-500 mx-auto mb-4" />
                                 <h3 className="font-bold text-xl text-red-500 mb-2">Access Denied</h3>
-                                <p className="text-sm text-foreground/70">Unfortunately, your request could not be approved at this time.</p>
+                                <p className="text-sm text-foreground/70 mb-4">Unfortunately, your request could not be approved at this time.</p>
+                                {adminMessage && (
+                                    <div className="bg-red-500/10 p-4 rounded-lg inline-block text-left border border-red-500/20 max-w-sm">
+                                        <p className="text-xs font-bold text-red-500 uppercase tracking-wider mb-1">Reason for Rejection:</p>
+                                        <p className="text-sm font-medium text-red-600 dark:text-red-400">{adminMessage}</p>
+                                    </div>
+                                )}
                             </div>
                         )}
 
                         {status === 'approved' && (
                             <div className="space-y-6">
+                                {adminMessage && (
+                                    <div className="bg-accent/10 text-accent p-4 rounded-xl text-sm font-medium border border-accent/20 shadow-inner">
+                                        <p className="font-bold mb-1">Admin Message:</p>
+                                        <p>{adminMessage}</p>
+                                    </div>
+                                )}
                                 <div className="bg-green-500/10 text-green-700 dark:text-green-400 p-4 rounded-xl flex items-center gap-3 text-sm font-medium border border-green-500/30 shadow-inner">
                                     <div className="bg-green-500/20 p-1.5 rounded-full"><Check className="w-4 h-4" /></div>
                                     Your API key is active and ready to use in production.

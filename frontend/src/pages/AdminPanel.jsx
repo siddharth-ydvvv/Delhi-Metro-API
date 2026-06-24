@@ -35,19 +35,42 @@ const AdminPanel = () => {
         }
     };
 
-    const handleAction = async (docId, action) => {
+    const handleAction = async (req, action) => {
         try {
-            const data = { status: action };
+            let msg = '';
+            if (action === 'rejected') {
+                msg = prompt("Enter reason for rejection:");
+                if (msg === null) return;
+            } else if (action === 'approved') {
+                msg = prompt("Enter a welcome message (optional):", "Welcome aboard! Here is your API key.");
+                if (msg === null) return;
+            }
+
+            let parsedUsecase = { text: req.usecase, location: 'Unknown Location', message: '' };
+            try {
+                const parsed = JSON.parse(req.usecase);
+                if (parsed && typeof parsed === 'object') {
+                    parsedUsecase = { ...parsedUsecase, ...parsed };
+                }
+            } catch (e) {}
+
+            parsedUsecase.message = msg;
+
+            const data = { 
+                status: action,
+                usecase: JSON.stringify(parsedUsecase)
+            };
+            
             if (action === 'approved') {
                 data.apiKey = 'mr_' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
             }
             await databases.updateDocument(
                 CONFIG.APPWRITE_DATABASE_ID,
                 CONFIG.APPWRITE_COLLECTION_ID,
-                docId,
+                req.$id,
                 data
             );
-            setRequests(requests.filter(req => req.$id !== docId));
+            setRequests(requests.filter(r => r.$id !== req.$id));
         } catch (e) {
             alert('Failed to update request');
         }
@@ -133,19 +156,34 @@ const AdminPanel = () => {
                             <p className="text-foreground/60 text-sm mt-1">You're all caught up!</p>
                         </div>
                     ) : (
-                        requests.map(req => (
-                            <div key={req.$id} className="glass p-6 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                                <div>
-                                    <h4 className="font-semibold text-lg">{req.email}</h4>
-                                    <p className="text-sm text-foreground/50 mb-2">Requested on {new Date(req.$createdAt).toLocaleDateString()}</p>
-                                    <p className="text-sm bg-background p-3 rounded-md border border-border">{req.usecase}</p>
+                        requests.map(req => {
+                            let usecaseText = req.usecase;
+                            let locationStr = null;
+                            try {
+                                const parsed = JSON.parse(req.usecase);
+                                if (parsed && typeof parsed === 'object') {
+                                    usecaseText = parsed.text || req.usecase;
+                                    locationStr = parsed.location;
+                                }
+                            } catch(e) {}
+
+                            return (
+                                <div key={req.$id} className="glass p-6 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                                    <div className="flex-1">
+                                        <div className="flex items-center gap-3 mb-1">
+                                            <h4 className="font-semibold text-lg">{req.email}</h4>
+                                            {locationStr && <span className="bg-accent/10 text-accent text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">{locationStr}</span>}
+                                        </div>
+                                        <p className="text-sm text-foreground/50 mb-3">Requested on {new Date(req.$createdAt).toLocaleDateString()}</p>
+                                        <p className="text-sm bg-background/50 p-3 rounded-md border border-border/50">{usecaseText}</p>
+                                    </div>
+                                    <div className="flex gap-2 w-full sm:w-auto">
+                                        <button onClick={() => handleAction(req, 'rejected')} className="flex-1 sm:flex-none px-4 py-2 text-sm font-medium text-red-500 hover:bg-red-500/10 rounded-md transition-colors">Reject</button>
+                                        <button onClick={() => handleAction(req, 'approved')} className="flex-1 sm:flex-none px-4 py-2 text-sm font-medium bg-green-500 text-white hover:bg-green-600 rounded-md transition-colors">Approve</button>
+                                    </div>
                                 </div>
-                                <div className="flex gap-2 w-full sm:w-auto">
-                                    <button onClick={() => handleAction(req.$id, 'rejected')} className="flex-1 sm:flex-none px-4 py-2 text-sm font-medium text-red-500 hover:bg-red-500/10 rounded-md transition-colors">Reject</button>
-                                    <button onClick={() => handleAction(req.$id, 'approved')} className="flex-1 sm:flex-none px-4 py-2 text-sm font-medium bg-green-500 text-white hover:bg-green-600 rounded-md transition-colors">Approve</button>
-                                </div>
-                            </div>
-                        ))
+                            );
+                        })
                     )}
                 </div>
             )}
