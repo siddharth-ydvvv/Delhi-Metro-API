@@ -1,9 +1,17 @@
-import React, { useState } from 'react';
-import { X, Bot, AlertTriangle, CheckCircle, Send } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Bot, AlertTriangle, CheckCircle, Send, ZapOff } from 'lucide-react';
 
 const ActionModal = ({ isOpen, onClose, onSubmit, type, reqData }) => {
     const [message, setMessage] = useState('');
     const [isGenerating, setIsGenerating] = useState(false);
+    const [newLimit, setNewLimit] = useState(1);
+
+    useEffect(() => {
+        if (isOpen && reqData) {
+            setNewLimit(reqData.newLimit || 1);
+            setMessage('');
+        }
+    }, [isOpen, reqData]);
 
     if (!isOpen || !reqData) return null;
 
@@ -40,9 +48,9 @@ const ActionModal = ({ isOpen, onClose, onSubmit, type, reqData }) => {
             <div className="bg-card w-full max-w-lg rounded-2xl border border-border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                 <div className="flex items-center justify-between p-5 border-b border-border/50">
                     <div className="flex items-center gap-3">
-                        {isApprove ? <CheckCircle className="text-green-500 w-6 h-6" /> : <AlertTriangle className="text-red-500 w-6 h-6" />}
+                        {type === 'decrease_limit' ? <ZapOff className="text-yellow-500 w-6 h-6" /> : isApprove ? <CheckCircle className="text-green-500 w-6 h-6" /> : <AlertTriangle className="text-red-500 w-6 h-6" />}
                         <h2 className="text-xl font-bold">
-                            {isApprove ? 'Approve Request' : 'Reject Request'}
+                            {type === 'decrease_limit' ? 'Decrease API Limit' : isApprove ? 'Approve Request' : 'Reject Request'}
                         </h2>
                     </div>
                     <button onClick={onClose} className="text-foreground/50 hover:text-foreground transition-colors p-1 rounded-lg hover:bg-muted">
@@ -56,8 +64,21 @@ const ActionModal = ({ isOpen, onClose, onSubmit, type, reqData }) => {
                         <span className="font-bold block">Usecase: <span className="font-normal text-foreground/80">{reqData.usecase}</span></span>
                     </div>
 
+                    {type === 'decrease_limit' && (
+                        <div className="mb-4">
+                            <label className="block text-sm font-semibold mb-2">New Weekly Limit</label>
+                            <input 
+                                type="number" 
+                                min="0"
+                                value={newLimit}
+                                onChange={(e) => setNewLimit(parseInt(e.target.value) || 0)}
+                                className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/50 outline-none"
+                            />
+                        </div>
+                    )}
+
                     <label className="block text-sm font-semibold mb-2 flex justify-between items-end">
-                        <span>{isApprove ? 'Welcome Message' : 'Rejection Reason'}</span>
+                        <span>{type === 'decrease_limit' ? 'Reason for Decrease' : isApprove ? 'Welcome Message' : 'Rejection Reason'}</span>
                         <button 
                             onClick={handleGenerate}
                             disabled={isGenerating}
@@ -70,11 +91,11 @@ const ActionModal = ({ isOpen, onClose, onSubmit, type, reqData }) => {
                     <textarea 
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        placeholder={isApprove ? "e.g. Welcome aboard! Here is your API key." : "e.g. Please provide more details about your application."}
+                        placeholder={type === 'decrease_limit' ? "e.g. Your usage pattern indicates irregular activity." : isApprove ? "e.g. Welcome aboard! Here is your API key." : "e.g. Please provide more details about your application."}
                         className="w-full bg-background border border-border rounded-xl p-4 min-h-[100px] text-sm focus:ring-2 focus:ring-primary/50 outline-none resize-none mb-4"
                     />
 
-                    {!isApprove && (
+                    {type === 'rejected' && (
                         <div className="flex flex-wrap gap-2 mb-2">
                             <button onClick={() => setMessage("Your use case description is too vague. Please resubmit with more details.")} className="text-xs bg-muted hover:bg-border px-3 py-1.5 rounded-full transition-colors">Vague Use Case</button>
                             <button onClick={() => setMessage("This API is intended for transit applications. Your request does not align with our terms.")} className="text-xs bg-muted hover:bg-border px-3 py-1.5 rounded-full transition-colors">Invalid Use Case</button>
@@ -85,11 +106,11 @@ const ActionModal = ({ isOpen, onClose, onSubmit, type, reqData }) => {
                 <div className="bg-muted/30 p-4 border-t border-border/50 flex justify-end gap-3">
                     <button onClick={onClose} className="px-5 py-2.5 rounded-xl font-medium text-sm hover:bg-muted transition-colors">Cancel</button>
                     <button 
-                        onClick={() => onSubmit(message)}
-                        className={`px-6 py-2.5 rounded-xl font-bold text-sm text-white flex items-center gap-2 transition-transform active:scale-95 ${isApprove ? 'bg-green-500 hover:bg-green-600 shadow-lg shadow-green-500/20' : 'bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/20'}`}
+                        onClick={() => onSubmit(message, newLimit)}
+                        className={`px-6 py-2.5 rounded-xl font-bold text-sm text-white flex items-center gap-2 transition-transform active:scale-95 ${type === 'decrease_limit' ? 'bg-yellow-500 hover:bg-yellow-600 shadow-yellow-500/20' : isApprove ? 'bg-green-500 hover:bg-green-600 shadow-lg shadow-green-500/20' : 'bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/20'}`}
                     >
                         <Send className="w-4 h-4" />
-                        {isApprove ? 'Confirm Approval' : 'Confirm Rejection'}
+                        {type === 'decrease_limit' ? 'Confirm Decrease' : isApprove ? 'Confirm Approval' : 'Confirm Rejection'}
                     </button>
                 </div>
             </div>

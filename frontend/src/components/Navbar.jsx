@@ -6,6 +6,7 @@ import { Train, Sun, Moon, LogOut, Bell, CheckCircle2, AlertCircle, Info } from 
 import { Client, Avatars } from 'appwrite';
 import { CONFIG } from '../config';
 import { useNotifications } from '../context/NotificationContext';
+import NotificationDetailModal from './NotificationDetailModal';
 
 const client = new Client()
     .setEndpoint(CONFIG.APPWRITE_ENDPOINT)
@@ -18,6 +19,7 @@ const Navbar = () => {
     const { notifications, unreadCount, markAsRead } = useNotifications();
     const location = useLocation();
     const [showNotifications, setShowNotifications] = React.useState(false);
+    const [selectedNotification, setSelectedNotification] = React.useState(null);
 
     const avatarUrl = user?.name ? avatars.getInitials(user.name, 100, 100).toString() : '';
 
@@ -74,7 +76,11 @@ const Navbar = () => {
                                                     <div className="text-center p-4 text-foreground/50 text-sm">No new notifications</div>
                                                 ) : (
                                                     notifications.map(n => (
-                                                        <div key={n.$id} onClick={() => { if(!n.data.read) markAsRead(n.$id, n.data) }} className={`p-3 rounded-xl flex gap-3 text-sm cursor-pointer transition-colors ${n.data.read ? 'opacity-60 hover:bg-muted' : 'bg-primary/5 hover:bg-primary/10'}`}>
+                                                        <div key={n.$id} onClick={() => { 
+                                                            if(!n.data.read) markAsRead(n.$id, n.data); 
+                                                            setSelectedNotification(n);
+                                                            setShowNotifications(false);
+                                                        }} className={`p-3 rounded-xl flex gap-3 text-sm cursor-pointer transition-colors ${n.data.read ? 'opacity-60 hover:bg-muted' : 'bg-primary/5 hover:bg-primary/10'}`}>
                                                             <div className="mt-0.5">
                                                                 {n.data.type === 'success' ? <CheckCircle2 className="w-4 h-4 text-green-500" /> : n.data.type === 'error' ? <AlertCircle className="w-4 h-4 text-red-500" /> : <Info className="w-4 h-4 text-blue-500" />}
                                                             </div>
@@ -121,6 +127,12 @@ const Navbar = () => {
                     </div>
                 </div>
             </div>
+
+            <NotificationDetailModal 
+                isOpen={!!selectedNotification} 
+                notification={selectedNotification} 
+                onClose={() => setSelectedNotification(null)} 
+            />
         </nav>
     );
 };

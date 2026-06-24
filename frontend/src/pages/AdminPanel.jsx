@@ -92,7 +92,7 @@ const AdminPanel = () => {
         });
     };
 
-    const handleActionSubmit = async (msg) => {
+    const handleActionSubmit = async (msg, customLimit) => {
         const { reqData, type } = modalConfig;
         const action = type; // 'approved', 'rejected', or 'decrease_limit'
         const req = reqData;
@@ -122,7 +122,7 @@ const AdminPanel = () => {
                     if (existingProfile.total > 0) profileDocId = existingProfile.documents[0].$id;
                 } catch(e) {}
 
-                const newLimit = req.newLimit;
+                const newLimit = customLimit ?? req.newLimit;
                 const profileData = {
                     userId: req.userId,
                     email: req.email,
