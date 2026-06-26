@@ -5,6 +5,11 @@ errors to HTTP errors suitable for client integrations.
 """
 
 from contextlib import asynccontextmanager
+import asyncio
+import httpx
+import logging
+
+logger = logging.getLogger(__name__)
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -80,11 +85,25 @@ This API is currently open for public access. No API keys are required for `v2` 
 """
 
 
+async def keep_alive_task():
+    """Background task to ping the API and prevent Render from sleeping."""
+    url = "https://delhi-metro-api.onrender.com/api/v2"
+    while True:
+        await asyncio.sleep(14 * 60)  # Ping every 14 minutes
+        try:
+            async with httpx.AsyncClient() as client:
+                await client.get(url, timeout=10.0)
+                logger.info(f"Keep-alive ping successful to {url}")
+        except Exception as e:
+            logger.warning(f"Keep-alive ping failed: {e}")
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     """Ensure async HTTP clients are closed on shutdown."""
-
+    task = asyncio.create_task(keep_alive_task())
     yield
+    task.cancel()
     await get_dmrc_client().close()
     await get_dmrc_frontend_client().close()
 
