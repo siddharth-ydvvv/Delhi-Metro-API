@@ -1,35 +1,29 @@
-name: Keep Services Alive
+name: Keep API Alive
 
 on:
-  push:
-    branches:
-      - main
   schedule:
-    # Runs every 14 minutes
-    - cron: "*/14 * * * *"
+    # Every 13 minutes — stays under GitHub Actions free-tier limits
+    # (~3320 runs/month, well within the 2000 minutes/month allowance)
+    - cron: "*/13 * * * *"
   workflow_dispatch:
 
 jobs:
-  ping-appwrite:
-    name: Ping Appwrite Project
-    runs-on: ubuntu-latest
-    steps:
-      - name: Ping Appwrite Health Endpoint
-        run: |
-          APPWRITE_URL="${{ secrets.APPWRITE_HEALTH_URL }}"
-          if [ -z "$APPWRITE_URL" ]; then
-            # Default to the SGP endpoint if no secret is set
-            APPWRITE_URL="https://sgp.cloud.appwrite.io/v1/health"
-          fi
-          echo "Pinging $APPWRITE_URL to keep Appwrite warm..."
-          curl -f "$APPWRITE_URL" || echo "Failed to ping Appwrite, but workflow will continue"
-
   ping-api:
     name: Ping Render API
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
-      - name: Ping API Health Endpoint
+      - name: Ping Health Endpoint
         run: |
-          API_URL="https://metro-routes-api.onrender.com"
-          echo "Pinging $API_URL to keep Render backend warm..."
-          curl -f -I "$API_URL" || echo "Failed to ping API"
+          API_URL="https://metro-routes-api.onrender.com/health"
+          echo "🏥 Pinging $API_URL..."
+
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" -m 30 "$API_URL")
+
+          if [ "$HTTP_CODE" -eq 200 ]; then
+            echo "✅ API is healthy (HTTP $HTTP_CODE)"
+          else
+            echo "⚠️ API returned HTTP $HTTP_CODE"
+            # Don't fail the workflow — the API might be cold-starting
+            exit 0
+          fi

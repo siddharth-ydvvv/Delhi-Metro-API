@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 
 from api.clients.dmrc_frontend_client import DmrcFrontendClient
-from api.core.errors import UpstreamApiError
+from api.core.exceptions import UpstreamApiError
 from api.schemas.map_assets import (
     MapAsset,
     MapAssetByFormatResponse,

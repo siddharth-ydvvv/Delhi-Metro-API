@@ -1,8 +1,12 @@
-"""Local entry script.
+"""Local development entry script.
 
-Run the API using:
+Run the API locally using::
 
     uv run uvicorn api.main:app --reload
+
+Or directly::
+
+    uv run python main.py
 """
 
 from api.main import app
@@ -13,7 +17,8 @@ if __name__ == "__main__":
     import uvicorn
 
     uvicorn.run(
-        app=app,
+        app="api.main:app",
         host="0.0.0.0",
-        port=7860
+        port=7860,
+        reload=True,
     )

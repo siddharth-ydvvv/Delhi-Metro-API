@@ -1,13 +1,28 @@
+"""Pydantic models for NMRC (Noida Metro Aqua Line) data."""
+
 from pydantic import BaseModel, Field
 
+
 class NmrcStation(BaseModel):
-    id: str = Field(description="The unique ID of the NMRC station.")
-    name: str = Field(description="The name of the NMRC station.")
+    """A station on the NMRC Aqua Line."""
+
+    id: str = Field(description="Unique station ID (1-21).")
+    name: str = Field(description="Station name.")
+
 
 class NmrcJourneyPlan(BaseModel):
-    source: str = Field(description="The source station name.")
-    destination: str = Field(description="The destination station name.")
-    fare: str = Field(description="The fare for the journey (in Rs.).")
-    concessional_fare: str = Field(description="The concessional fare for the journey (in Rs.).", default="0")
-    stations: int = Field(description="Total number of stations in the journey.")
+    """Journey plan between two NMRC stations."""
+
+    source: str = Field(description="Source station name.")
+    destination: str = Field(description="Destination station name.")
+    fare: str = Field(description="Standard fare in INR.")
+    concessional_fare: str = Field(
+        default="0",
+        description="Concessional fare in INR.",
+    )
+    stations: int = Field(description="Number of stations in the journey.")
     time: str = Field(description="Estimated travel time.")
+    distance: str = Field(
+        default="N/A",
+        description="Route distance.",
+    )

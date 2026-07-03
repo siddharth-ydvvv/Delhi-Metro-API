@@ -38,4 +38,4 @@ async def get_journey_plan(
     ],
 ) -> NmrcJourneyPlan:
     """Fetch NMRC journey fare and plan."""
-    return service.journey_plan(source_id=from_station, dest_id=to_station)
+    return await service.journey_plan(source_id=from_station, dest_id=to_station)

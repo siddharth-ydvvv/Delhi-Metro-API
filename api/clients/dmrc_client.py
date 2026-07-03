@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 
 from api.core.config import settings
-from api.core.errors import UpstreamApiError
+from api.core.exceptions import UpstreamApiError
 
 
 class DmrcApiClient:

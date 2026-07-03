@@ -1,13 +1,42 @@
+# === Python ===
 __pycache__/
 *.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
 htmlcov/
+
+# === Virtual environments ===
 .venv/
-node_modules/
+venv/
+env/
+
+# === Environment / Secrets ===
 .env
-.DS_Store
+.env.local
+.env.production
+!.env.example
+
+# === IDEs ===
 .vscode/
 .idea/
+*.swp
+*.swo
+*~
+
+# === OS ===
+.DS_Store
+Thumbs.db
+
+# === Node.js ===
+node_modules/
+npm-debug.log*
+
+# === Build artifacts ===
+*.whl

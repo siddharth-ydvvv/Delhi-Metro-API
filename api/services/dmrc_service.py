@@ -13,7 +13,7 @@ from pydantic import TypeAdapter
 from pydantic import ValidationError
 
 from api.clients.dmrc_client import DmrcApiClient
-from api.core.errors import UpstreamApiError
+from api.core.exceptions import UpstreamApiError
 from api.schemas.dmrc import (
     FirstLastTrainResponse,
     JourneyFareWithRoute,
