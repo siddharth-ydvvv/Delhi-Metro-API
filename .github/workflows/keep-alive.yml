@@ -23,3 +23,13 @@ jobs:
           fi
           echo "Pinging $APPWRITE_URL to keep Appwrite warm..."
           curl -f "$APPWRITE_URL" || echo "Failed to ping Appwrite, but workflow will continue"
+
+  ping-api:
+    name: Ping Render API
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping API Health Endpoint
+        run: |
+          API_URL="https://metro-routes-api.onrender.com/api/v2"
+          echo "Pinging $API_URL to keep Render backend warm..."
+          curl -f -I "$API_URL" || echo "Failed to ping API"
