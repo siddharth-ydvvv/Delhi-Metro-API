@@ -30,6 +30,6 @@ jobs:
     steps:
       - name: Ping API Health Endpoint
         run: |
-          API_URL="https://metro-routes-api.onrender.com/api/v2"
+          API_URL="https://metro-routes-api.onrender.com"
           echo "Pinging $API_URL to keep Render backend warm..."
           curl -f -I "$API_URL" || echo "Failed to ping API"
