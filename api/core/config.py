@@ -105,6 +105,12 @@ class Settings(BaseSettings):
         description="The canonical production URL of this API.",
     )
 
+    # ── Security ──────────────────────────────────────────────────────────
+    cors_origins: list[str] | str = Field(
+        default=["http://localhost:8081", "http://10.0.2.2:8081"],
+        description="Allowed CORS origins (list of strings or comma-separated string).",
+    )
+
     model_config = SettingsConfigDict(
         env_prefix="DMRC_",
         env_file=".env",

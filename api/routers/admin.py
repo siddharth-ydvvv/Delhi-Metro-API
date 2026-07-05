@@ -81,6 +81,12 @@ async def approve_api_key(
     Generates a new secure API key and sets the status to 'approved'.
     Optionally set a custom rate limit for this key.
     """
+    
+    # Feature temporarily disabled
+    from api.core.exceptions import AdminAuthError
+    raise AdminAuthError(
+        message="Developer API Key issuance is temporarily disabled.",
+    )
 
     rate_limit = body.rate_limit if body else None
     result = await asyncio.to_thread(

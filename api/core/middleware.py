@@ -13,6 +13,8 @@ import uuid
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from api.core.config import settings
+
 logger = logging.getLogger(__name__)
 
 
@@ -142,9 +144,13 @@ def register_middleware(app: FastAPI) -> None:
     # CORS — must be added via FastAPI's built-in helper
     # Note: allow_credentials=True with allow_origins=["*"] is invalid
     # per the CORS spec.  Use explicit origins or disable credentials.
+    origins = settings.cors_origins
+    if isinstance(origins, str):
+        origins = [o.strip() for o in origins.split(",")]
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=origins,
         allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],

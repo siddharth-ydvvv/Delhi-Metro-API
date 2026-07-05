@@ -11,13 +11,13 @@ from api.schemas.admin import (
     AdminStatsResponse,
 )
 from api.schemas.dmrc import (
-    StationDetails,
-    StationSearchResponse,
-    LineStations,
-    Notification,
+    StationDetail,
+    StationSearchResult,
+    StationByLineItem,
+    PassengerNotification,
     JourneyFareWithRoute,
     FirstLastTrainResponse,
-    CompleteJourneyPlan,
+    JourneyPlan,
 )
 from api.schemas.map_assets import MapAsset, MapAssetByFormatResponse
 from api.schemas.nmrc import NmrcStation, NmrcJourneyPlan
@@ -31,13 +31,13 @@ __all__ = [
     "GenerateMessageRequest",
     "GenerateMessageResponse",
     "AdminStatsResponse",
-    "StationDetails",
-    "StationSearchResponse",
-    "LineStations",
-    "Notification",
+    "StationDetail",
+    "StationSearchResult",
+    "StationByLineItem",
+    "PassengerNotification",
     "JourneyFareWithRoute",
     "FirstLastTrainResponse",
-    "CompleteJourneyPlan",
+    "JourneyPlan",
     "MapAsset",
     "MapAssetByFormatResponse",
     "NmrcStation",

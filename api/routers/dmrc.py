@@ -564,7 +564,7 @@ async def get_raw_line_list(
     service: Annotated[DmrcService, Depends(get_dmrc_service)],
 ) -> list[dict[str, Any]]:
     '''Fetch raw line list.'''
-    payload = await service._client.get_json_list("line_list")
+    payload = await service.get_raw_line_list()
     return payload
 
 @router.get(

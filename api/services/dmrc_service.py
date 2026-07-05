@@ -161,12 +161,28 @@ class DmrcService:
 
     async def get_notifications(self) -> list[PassengerNotification]:
         payload = await self._client.get_json_list("passengers/notification/")
-        return self._validate_with_adapter(self._notification_adapter, payload)
+        notifications = self._validate_with_adapter(self._notification_adapter, payload)
+        
+        # Inject custom notification
+        custom_notification = PassengerNotification(
+            id=999999,
+            title="Important: Developer API Keys are temporarily disabled. Please use the App safely.",
+            date=datetime.now().strftime("%d %b %Y, %H:%M:%S"),
+        )
+        notifications.insert(0, custom_notification)
+        
+        return notifications
 
     async def get_service_information(self) -> list[dict[str, Any]]:
         """Fetch raw service information array from upstream."""
         
         payload = await self._client.get_json_list("service_information")
+        return payload
+
+    async def get_raw_line_list(self) -> list[dict[str, Any]]:
+        """Fetch raw line list from upstream."""
+        
+        payload = await self._client.get_json_list("line_list")
         return payload
 
     async def station_search(
