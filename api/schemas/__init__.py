@@ -10,7 +10,6 @@ from api.schemas.admin import (
     GenerateMessageResponse,
     AdminStatsResponse,
 )
-from api.schemas.common import LineCode
 from api.schemas.dmrc import (
     StationDetails,
     StationSearchResponse,
@@ -32,7 +31,6 @@ __all__ = [
     "GenerateMessageRequest",
     "GenerateMessageResponse",
     "AdminStatsResponse",
-    "LineCode",
     "StationDetails",
     "StationSearchResponse",
     "LineStations",
