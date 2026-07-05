@@ -60,6 +60,10 @@ class Settings(BaseSettings):
     )
 
     # ── Authentication ────────────────────────────────────────────────────
+    api_master_key: str = Field(
+        default="",
+        description="Static master API key that bypasses Appwrite validation. Use for the official app.",
+    )
     admin_secret: str = Field(
         default="",
         description=(

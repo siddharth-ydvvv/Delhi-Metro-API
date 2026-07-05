@@ -153,6 +153,10 @@ async def validate_api_key(
             message="Missing API Key. Provide an 'x-api-key' header.",
         )
 
+    # 1.5. Check static master key (Bypass Appwrite and Cache)
+    if settings.api_master_key and api_key == settings.api_master_key:
+        return api_key
+
     now = time.time()
 
     # 2. Check cache
