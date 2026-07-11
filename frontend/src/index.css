@@ -16,30 +16,31 @@
 
 @layer base {
   :root {
-    --background: #f8fafc;
-    --foreground: #0f172a;
+    /* Tinted Light Theme */
+    --background: #fdf8f5;
+    --foreground: #1a1a1a;
     --card: #ffffff;
-    --border: #e2e8f0;
-    --muted: #f1f5f9;
+    --border: #d3d3d3;
+    --muted: #9b9999;
     
-    /* Vibrant modern emerald/teal */
-    --primary: #0ea5e9;
-    --primary-muted: rgba(14, 165, 233, 0.15);
-    --accent: #8b5cf6;
+    --primary: #e8602e;
+    --primary-muted: #ff9466;
+    --accent: #fadfd5;
     
-    --radius: 16px;
+    --radius: 12px;
   }
   
   [data-theme="dark"] {
-    --background: #09090b;
-    --foreground: #f8fafc;
-    --card: #121214;
-    --border: #27272a;
-    --muted: #1f2937;
+    /* Dark Ember Tech Theme */
+    --background: #1a1a1a;
+    --foreground: #ffffff;
+    --card: #302c2a;
+    --border: #4e4a48;
+    --muted: #797979;
     
-    --primary: #38bdf8;
-    --primary-muted: rgba(56, 189, 248, 0.15);
-    --accent: #a78bfa;
+    --primary: #e8602e;
+    --primary-muted: #ff9466;
+    --accent: #fadfd5;
   }
 }
 
@@ -55,8 +56,16 @@
     transition-property: color, background-color, border-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 300ms;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Manrope', system-ui, sans-serif;
   }
+}
+
+@utility shadow-card-glow {
+  box-shadow: inset 0px 33.35px 67.61px 0px rgba(255, 255, 255, 0.1);
+}
+
+@utility shadow-card-warm-inset {
+  box-shadow: 0px 4px 7px 0px rgba(0, 0, 0, 0.05);
 }
 
 @utility glass {

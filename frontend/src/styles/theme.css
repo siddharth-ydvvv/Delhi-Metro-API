@@ -32,10 +32,100 @@
   animation: fade-rise 0.8s ease-out 0.6s both;
 }
 
+/* ---- Dark Ember Tech Typography ---- */
+
+@utility font-neue {
+  font-family: 'Neue Machina', sans-serif;
+}
+
+@utility font-manrope {
+  font-family: 'Manrope', sans-serif;
+}
+
 @utility font-display {
-  font-family: 'After', 'Acorn', Georgia, serif;
+  font-family: 'After', Georgia, serif;
 }
 
 @utility font-body {
   font-family: 'Acorn', 'Inter', system-ui, sans-serif;
+}
+
+@utility text-hero-display {
+  font-family: 'Neue Machina', sans-serif;
+  font-size: 56.4px;
+  font-weight: 400;
+  line-height: 60px;
+  letter-spacing: -1.41px;
+}
+
+@utility text-section-heading {
+  font-family: 'Neue Machina', sans-serif;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 18px;
+}
+
+@utility text-large-display-alt {
+  font-family: 'Manrope', sans-serif;
+  font-size: 45px;
+  font-weight: 300;
+  line-height: 45px;
+}
+
+@utility text-card-heading {
+  font-family: 'Manrope', sans-serif;
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 54px;
+}
+
+@utility text-subheading {
+  font-family: 'Manrope', sans-serif;
+  font-size: 21.64px;
+  font-weight: 500;
+  line-height: 32.46px;
+  letter-spacing: 0.541px;
+}
+
+@utility text-body-large {
+  font-family: 'Manrope', sans-serif;
+  font-size: 16.23px;
+  font-weight: 300;
+  line-height: 24.345px;
+}
+
+@utility text-body-default {
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 21px;
+}
+
+@utility text-body-small {
+  font-family: 'Manrope', sans-serif;
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 21px;
+}
+
+@utility text-label {
+  font-family: 'Manrope', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+@utility text-caption {
+  font-family: 'Manrope', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+@utility text-eyebrow {
+  font-family: 'Manrope', sans-serif;
+  font-size: 13.44px;
+  font-weight: 400;
+  line-height: 20.16px;
+  letter-spacing: 0.336px;
 }
