@@ -1,0 +1,41 @@
+/* ==========================================================
+   Cinematic Theme — Animations & Utilities
+   ========================================================== */
+
+/* ---- Keyframes ---- */
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- Tailwind v4 @utility classes ---- */
+
+@utility animate-fade-rise {
+  animation: fade-rise 0.8s ease-out both;
+}
+
+@utility animate-fade-rise-delay {
+  animation: fade-rise 0.8s ease-out 0.2s both;
+}
+
+@utility animate-fade-rise-delay-2 {
+  animation: fade-rise 0.8s ease-out 0.4s both;
+}
+
+@utility animate-fade-rise-delay-3 {
+  animation: fade-rise 0.8s ease-out 0.6s both;
+}
+
+@utility font-display {
+  font-family: 'After', 'Acorn', Georgia, serif;
+}
+
+@utility font-body {
+  font-family: 'Acorn', 'Inter', system-ui, sans-serif;
+}

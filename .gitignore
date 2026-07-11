@@ -40,3 +40,5 @@ npm-debug.log*
 
 # === Build artifacts ===
 *.whl
+# Ignore Git Commit Genie data
+.gitgenie/**
